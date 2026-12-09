@@ -3,6 +3,7 @@ package vn.t3tarot.api.common.error;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import vn.t3tarot.api.common.constant.CommonErrorCode;
 
 class ApiExceptionTest {
 
@@ -11,7 +12,7 @@ class ApiExceptionTest {
         ApiException ex = new ApiException(CommonErrorCode.CONFLICT);
 
         assertThat(ex.getErrorCode()).isEqualTo(CommonErrorCode.CONFLICT);
-        assertThat(ex.getMessage()).isEqualTo("error.conflict");
+        assertThat(ex.getMessage()).isEqualTo(CommonErrorCode.CONFLICT.code());
     }
 
     @Test

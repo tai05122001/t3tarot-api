@@ -10,6 +10,7 @@ HELP.md
 !.env.example
 *.pem
 *.key
+secrets/
 *.p12
 *.jks
 
@@ -27,9 +28,18 @@ HELP.md
 out/
 bin/
 
-# Claude Code (skills are sourced from skills/ and copied locally)
-.claude/skills/
+# Claude Code: commit CLAUDE.md, .claude/ and .mcp.json; ignore personal and generated files
+CLAUDE.local.md
 .claude/settings.local.json
+.claude/worktrees/
+Claude outputs/
+
+# API client collections (local only)
+bruno/
+curl/
+
+# Project docs (local only)
+docs/
 
 # Code quality
 .scannerwork/
