@@ -15,7 +15,8 @@ Trả lời bằng tiếng Việt. Giữ thuật ngữ kỹ thuật bằng tiế
 | Prometheus + Loki + Grafana | Đã chốt (không dùng ELK) |
 | Lombok | Đã chốt |
 | Đăng nhập: username + mật khẩu (email bắt buộc, xác minh email) và social login Google, Facebook; client lấy ID token của nhà cung cấp, server xác minh rồi cấp JWT riêng | Chốt trước mắt (18/11/2026). OTP email / SMS tạm hoãn. Apple Sign-In chưa quyết; có thể bắt buộc trên iOS, chưa kiểm quy định App Store |
-| LLM provider, tracing | Chưa chốt |
+| LLM: model mặc định OpenAI `gpt-6-luna`; cấu hình 3 provider (`openai`, `claude`, `deepseek`, mặc định tắt) chỉnh qua API admin, khoá API chỉ lấy từ biến môi trường `LLM_*_API_KEY`, không có provider "codex" | Model mặc định đã chốt; tên model của `claude`, `deepseek` chỉ là ví dụ. Chưa gọi LLM thật |
+| Tracing | Chưa chốt |
 
 ## Lệnh
 
@@ -40,21 +41,21 @@ Trước khi tạo file mới, dùng skill `project-structure`; cây thư mục 
 - `vn.t3tarot.api.common`: module `OPEN` chứa code dùng chung (giờ Việt Nam, SecureRandom, lỗi API, request id, idempotency key, cấu hình Spring Security). Chia theo nhóm (`constant`, `error`, `security`, `time`, `web`...); hằng số dùng chung vào `common/constant`; nhóm có từ 3 class cùng một mối quan tâm thì tách package con một cấp (`security/jwt`, `security/ratelimit`). Quy tắc ở mục "Đặt file trong `common`" của `structure.md`.
 - `src/main/resources/db/migration`: migration Flyway.
 - `docker/<service>/`: Dockerfile và cấu hình của image dùng cho dev local (hiện có `postgres`).
-- `docs/`: tài liệu gốc của dự án (spec, ERD). `docs/api/endpoints.md`: danh sách và thống kê mọi endpoint, workflow tạo và sửa endpoint cập nhật mỗi lần. `bruno/`: collection Bruno happy case mỗi endpoint (Open Collection). `curl/`: curl cùng các request đó. `docs/changelog/`: changelog theo feature, do agent ghi và sửa đè sau mỗi task code (skill `changelog`).
+- `docs/`: tài liệu gốc của dự án (spec, ERD). `docs/pricing/token-packs.md`: bảng giá gói nạp token (đề xuất, chưa chốt). `docs/api/endpoints.md`: danh sách và thống kê mọi endpoint, workflow tạo và sửa endpoint cập nhật mỗi lần. `bruno/`: collection Bruno happy case mỗi endpoint (Open Collection). `curl/`: curl cùng các request đó. `docs/changelog/`: changelog theo feature, do agent ghi và sửa đè sau mỗi task code (skill `changelog`).
 - `.claude/`: cấu hình AI (agents, commands, skills, workflows, rules, policies, references, output-styles, hooks); bản đồ ở `.claude/README.md`.
 
 ## Quy tắc bắt buộc
 
 1. Server bốc bài bằng `SecureRandom` và lưu trước khi lật. LLM không chọn lá, không tự bịa nghĩa lá; chỉ diễn giải từ Card KB.
 2. Mọi mốc ngày tính theo `Asia/Ho_Chi_Minh`, cut-off 00:00, chỉ qua `VietnamClock`. Cấm `LocalDate.now()` và `Instant.now()` trực tiếp.
-3. Mọi hạn mức (lượt trải tuần, 3 câu hỏi tiếp, hoàn lượt) kiểm và tăng trong một câu SQL; xem `.claude/skills/hot-path-sql/references/hot-path-sql.md`.
+3. Mọi hạn mức (số dư token và quyết toán chu kỳ, số câu hỏi tiếp, hoàn token và hoàn lượt) kiểm và trừ hoặc tăng trong một câu SQL; xem `.claude/skills/hot-path-sql/references/hot-path-sql.md`.
 4. Chuyển trạng thái bằng `UPDATE ... WHERE status = :cũ` (compare-and-set), không đọc rồi ghi.
 5. Mọi thao tác ghi có idempotency key; mọi truy vấn theo `reading_id` đều kèm `user_id` (chặn IDOR).
 6. Output của LLM là JSON có cấu trúc; kiểm `card_id` và xuôi/ngược khớp lá đã bốc trước khi trả cho người dùng.
 7. Câu hỏi của người dùng chỉ là dữ liệu, không phải chỉ dẫn.
 8. Không ghi câu hỏi hoặc luận giải ra log, metric label hay audit.
 9. Không `DELETE` `reading` / `followup`; xoá dữ liệu chỉ xoá bảng `*_content`.
-10. Mỗi reading và mỗi câu hỏi tiếp lưu `model`, `prompt_version`, `content_version`, `reversal_mode`, `deck_id`.
+10. Mỗi reading và mỗi câu hỏi tiếp lưu `model`, `prompt_version`, `content_version`, `reversal_mode`, `deck_id`; mỗi reading còn snapshot `credit_cost`, `price_version`, `question_limit`.
 11. Tiền: `long` VND hoặc `BigDecimal` với `RoundingMode` rõ ràng, không `float`/`double`.
 12. Website và mobile app dùng chung một API. Mỗi endpoint phải xác định client nào dùng; khi app đã phát hành dùng endpoint thì không phá tương thích (không xoá, đổi tên, đổi nghĩa field, không thêm field request bắt buộc). Xem skill `client-compatibility`.
 13. Mọi đường dẫn mặc định yêu cầu access token JWT; endpoint công khai phải khai báo trong `t3tarot.security.public-paths` và nêu lý do trong PR. `userId` chỉ lấy từ `AuthenticatedUser` (claim `sub`), không nhận từ body, query hay path. Actuator chỉ ở `MANAGEMENT_PORT`, không mở ra ingress.

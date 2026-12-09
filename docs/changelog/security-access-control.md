@@ -1,6 +1,6 @@
 # Security: kiểm soát truy cập
 
-Cập nhật lần cuối: 2026-11-21 · Trạng thái: Đang phát triển
+Cập nhật lần cuối: 2026-12-03 · Trạng thái: Đang phát triển
 
 ## Tóm tắt
 
@@ -11,6 +11,8 @@ API là resource server stateless: mọi đường dẫn yêu cầu access token
 - `common/security` (gốc nhóm: `SecurityConfig`, `SecurityProperties`, `AuthenticatedUser`, `ProblemDetailSecurityHandler`, `ManagementPortRequestMatcher`; package con `jwt` và `ratelimit`):
   - `SecurityConfig`: hai filter chain. `managementFilterChain` (thứ tự 1) chỉ áp dụng cho cổng quản trị; `apiFilterChain` bật CORS, tắt CSRF, không session, tắt form login, basic, logout và request cache, đặt header bảo mật, `anyRequest().authenticated()`, resource server JWT. `corsConfigurationSource` không áp CORS cho các đường dẫn khớp đúng trong `t3tarot.security.cors.excluded-paths` (hiện chỉ `/auth/email/verify-page`).
   - `SecurityProperties` (`t3tarot.security`): `cors` (danh sách origin chính xác, không `*`, không credentials), `jwt` (`issuer`, `audience`, `publicKey` hoặc `publicKeyLocation`; `publicKeyPem()` trả khoá đã chọn), `swaggerPublic`, `publicPaths`.
+  - Phân quyền theo vai trò: claim `roles` của access token ánh xạ thành authority `ROLE_USER` hoặc `ROLE_ADMIN` (`common/security/Role`; thiếu claim hoặc giá trị lạ thành `USER`). Mọi đường dẫn `/admin/**` yêu cầu `ROLE_ADMIN`, đặt trước `public-paths` nên không thể mở công khai nhầm; USER nhận `403 error.auth.forbidden`. Controller admin có thêm `@PreAuthorize("hasRole('ADMIN')")` làm lớp thứ hai (xem [llm-provider-config](llm-provider-config.md), [card-kb-admin](card-kb-admin.md)).
+  - `ratelimit/RateLimitCounter`: cửa sổ cố định trên Redis bằng một script Lua (`INCR` + `EXPIRE`, atomic), trả `RateLimitDecision` (cho qua hoặc từ chối kèm số giây chờ). Khi Redis lỗi thì không cho qua hết: chuyển sang `LocalWindowCounter`, bộ đếm trong bộ nhớ từng instance (tối đa 100.000 khoá, hết chỗ thì từ chối khoá mới), nên giới hạn thực tế lỏng hơn theo số pod; mỗi lần dùng đường dự phòng tăng `rate_limit_redis_error_total`. Hiện chỉ đăng nhập mật khẩu dùng (xem `identity-authentication`); các thuộc tính `t3tarot.security.rate-limit.*` chưa có filter nào đọc.
   - `jwt/JwtDecoderConfig`: Nimbus RS256; kiểm chữ ký, `iss`, `aud`, `exp`, `sub` có mặt.
   - `jwt/RsaPublicKeys.parse`: nhận PEM, base64 hoặc chuỗi có `\n` escape; từ chối RSA dưới 2048 bit.
   - `jwt/PemKeySource.read`: lấy khoá từ chuỗi trong biến môi trường hoặc từ file (Spring `Resource`, ví dụ `file:./secrets/jwt-public.pem`); phải đặt đúng một trong hai, thiếu cả hai, đặt cả hai hoặc file không đọc được thì ứng dụng không khởi động.

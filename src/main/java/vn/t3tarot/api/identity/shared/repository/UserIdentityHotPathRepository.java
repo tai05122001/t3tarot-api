@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import vn.t3tarot.api.identity.shared.config.IdentityProperties;
 import vn.t3tarot.api.identity.shared.entity.LinkedIdentity;
 import vn.t3tarot.api.identity.shared.enumeration.AccountStatus;
 import vn.t3tarot.api.identity.shared.enumeration.IdentityProvider;
@@ -53,10 +54,12 @@ public class UserIdentityHotPathRepository {
             """;
 
     private static final String RECORD_LOGIN = """
-            UPDATE user_identity SET last_login_at = :now WHERE id = :identityId
+            UPDATE user_identity SET last_login_at = :now
+            WHERE id = :identityId AND (last_login_at IS NULL OR last_login_at <= :staleBefore)
             """;
 
     private final JdbcClient jdbcClient;
+    private final IdentityProperties properties;
 
     public boolean existsEmail(String emailNormalized) {
         return Boolean.TRUE.equals(jdbcClient.sql(EXISTS_EMAIL)
@@ -118,6 +121,7 @@ public class UserIdentityHotPathRepository {
         jdbcClient.sql(RECORD_LOGIN)
                 .param("identityId", identityId)
                 .param("now", SqlTimestamps.of(now))
+                .param("staleBefore", SqlTimestamps.of(now.minus(properties.lastLoginWriteInterval())))
                 .update();
     }
 }

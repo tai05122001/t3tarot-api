@@ -109,8 +109,49 @@ t3tarot:
     access-token-ttl: ${JWT_ACCESS_TTL:15m}
     refresh-token-ttl: ${JWT_REFRESH_TTL:30d}
     refresh-grace: ${AUTH_REFRESH_GRACE:10s}
+    last-login-write-interval: ${AUTH_LAST_LOGIN_WRITE_INTERVAL:5m}
+    password-login:
+      rate-limit:
+        enabled: ${LOGIN_RATE_LIMIT_ENABLED:true}
+        max-attempts-per-username: ${LOGIN_RATE_LIMIT_USERNAME_MAX:10}
+        username-window: ${LOGIN_RATE_LIMIT_USERNAME_WINDOW:60s}
+        ip-enabled: ${LOGIN_RATE_LIMIT_IP_ENABLED:false}
+        max-attempts-per-ip: ${LOGIN_RATE_LIMIT_IP_MAX:60}
+        ip-window: ${LOGIN_RATE_LIMIT_IP_WINDOW:60s}
+      bulkhead:
+        max-concurrent: ${LOGIN_HASH_MAX_CONCURRENT:0}
+        acquire-timeout: ${LOGIN_HASH_ACQUIRE_TIMEOUT:1s}
     google:
       client-ids: ${GOOGLE_CLIENT_IDS:}
+  kb-import:
+    enabled: ${KB_IMPORT_ENABLED:false}
+    directory: ${KB_IMPORT_DIRECTORY:docs/card-kb/drafts}
+    dry-run: ${KB_IMPORT_DRY_RUN:false}
+    content-version-label: ${KB_IMPORT_CONTENT_VERSION_LABEL:kb-draft}
+    exit-after-run: ${KB_IMPORT_EXIT_AFTER_RUN:true}
+  credit:
+    cycle-days: 7
+    grant-tokens: 50
+    max-inactive-days: 7
+    price-version: 2026-12-v1
+    prices:
+      one-card: 10
+      three-card: 15
+      five-card: 20
+      seven-card: 25
+    question-surcharge: 5
+    min-questions: 1
+    max-questions: 3
+  kb-admin:
+    required-topics: ${KB_ADMIN_REQUIRED_TOPICS:GENERAL}
+    bulk-max-size: ${KB_ADMIN_BULK_MAX_SIZE:50}
+    sensitive-card-ids: ${KB_ADMIN_SENSITIVE_CARD_IDS:13,15,16}
+  interpretation:
+    llm-provider-limits:
+      timeout-min-ms: ${LLM_TIMEOUT_MIN_MS:1000}
+      timeout-max-ms: ${LLM_TIMEOUT_MAX_MS:120000}
+      max-output-tokens-min: ${LLM_MAX_OUTPUT_TOKENS_MIN:256}
+      max-output-tokens-max: ${LLM_MAX_OUTPUT_TOKENS_MAX:32768}
 
 management:
   server:

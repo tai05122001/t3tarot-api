@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import vn.t3tarot.api.common.error.ApiException;
 import vn.t3tarot.api.common.time.VietnamClock;
+import vn.t3tarot.api.credit.CreditApi;
 import vn.t3tarot.api.identity.session.dto.response.TokenResponse;
 import vn.t3tarot.api.identity.session.entity.RotatedSession;
 import vn.t3tarot.api.identity.session.repository.AuthSessionHotPathRepository;
@@ -25,6 +26,7 @@ class RefreshSession {
     private final AuthSessionHotPathRepository sessions;
     private final SessionIssuer sessionIssuer;
     private final IdentityProperties properties;
+    private final CreditApi creditApi;
 
     TokenResponse execute(String refreshToken) {
         Instant now = clock.instant();
@@ -36,6 +38,7 @@ class RefreshSession {
             sessions.revokeByPreviousHash(presentedHash, now);
             throw new ApiException(IdentityErrorCode.REFRESH_TOKEN_INVALID);
         }
+        creditApi.recordActivity(rotated.get().userId());
         return sessionIssuer.issue(rotated.get().userId(), rotated.get().sessionId(), freshToken, now);
     }
 }

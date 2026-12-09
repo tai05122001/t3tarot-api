@@ -33,13 +33,16 @@ public class RateLimitCounter {
     private static final DefaultRedisScript<Long> FIXED_WINDOW =
             new DefaultRedisScript<>(FIXED_WINDOW_SCRIPT, Long.class);
 
+    private static final int MAX_LOCAL_KEYS = 100_000;
+
     private final StringRedisTemplate redisTemplate;
     private final Counter redisErrorCounter;
+    private final LocalWindowCounter localFallback = new LocalWindowCounter(System::nanoTime, MAX_LOCAL_KEYS);
 
     public RateLimitCounter(StringRedisTemplate redisTemplate, MeterRegistry meterRegistry) {
         this.redisTemplate = redisTemplate;
         this.redisErrorCounter = Counter.builder("rate_limit_redis_error_total")
-                .description("Rate limit checks skipped because Redis was unavailable")
+                .description("Rate limit checks served by the per-instance fallback because Redis was unavailable")
                 .register(meterRegistry);
     }
 
@@ -57,7 +60,7 @@ public class RateLimitCounter {
         } catch (DataAccessException ex) {
             redisErrorCounter.increment();
             log.warn("rate_limit_redis_unavailable errorType={}", ex.getClass().getSimpleName());
-            return RateLimitDecision.allowed();
+            return localFallback.consume(key, limit);
         }
     }
 }

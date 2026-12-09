@@ -73,7 +73,9 @@ class LoginWithPassword {
         if (!login.isEmailVerified()) {
             throw new ApiException(IdentityErrorCode.EMAIL_NOT_VERIFIED);
         }
-        credentials.recordSuccess(login.userId(), now);
+        if (!credentials.recordSuccess(login.userId(), now)) {
+            throw new ApiException(IdentityErrorCode.INVALID_CREDENTIALS);
+        }
         identities.recordLogin(login.identityId(), now);
         return sessions.start(login.userId(), login.identityId(), clientInfo, now);
     }

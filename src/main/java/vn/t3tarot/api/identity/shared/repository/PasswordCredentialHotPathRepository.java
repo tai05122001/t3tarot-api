@@ -40,7 +40,7 @@ public class PasswordCredentialHotPathRepository {
     private static final String RECORD_SUCCESS = """
             UPDATE password_credential
             SET failed_login_count = 0, locked_until = NULL, updated_at = :now
-            WHERE user_id = :userId AND (failed_login_count > 0 OR locked_until IS NOT NULL)
+            WHERE user_id = :userId AND (locked_until IS NULL OR locked_until <= :now)
             """;
 
     private final JdbcClient jdbcClient;
@@ -78,10 +78,10 @@ public class PasswordCredentialHotPathRepository {
                 .update();
     }
 
-    public void recordSuccess(UUID userId, Instant now) {
-        jdbcClient.sql(RECORD_SUCCESS)
+    public boolean recordSuccess(UUID userId, Instant now) {
+        return jdbcClient.sql(RECORD_SUCCESS)
                 .param("userId", userId)
                 .param("now", SqlTimestamps.of(now))
-                .update();
+                .update() == 1;
     }
 }

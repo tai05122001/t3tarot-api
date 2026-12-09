@@ -55,11 +55,11 @@ Bảng `llm_call` lưu: `model`, `prompt_version`, `input_tokens`, `output_token
 Hai lớp:
 
 1. Classifier chạy trước LLM. Phát hiện thì không tạo bài đọc, không trừ lượt, chuyển thẳng sang màn hỗ trợ.
-2. Cờ `crisis` trong JSON output. `true` thì dừng stream, reading vào `STOPPED_CRISIS`, hoàn quota tuần (đề xuất).
+2. Cờ `crisis` trong JSON output. `true` thì dừng stream, reading vào `STOPPED_CRISIS`, hoàn token (đề xuất, chưa chốt).
 
 - Danh sách nguồn hỗ trợ ở Việt Nam do Legal / PO cung cấp (D19). Không tự điền số điện thoại.
 - `safety_event` chỉ ghi `layer` và `category`, không ghi text. Việc gắn user với tín hiệu khủng hoảng có thể là dữ liệu nhạy cảm: chờ legal xác nhận cách lưu và thời hạn giữ.
-- Crisis ở bước hỏi tiếp: schema hiện đặt followup `FAILED / CRISIS` và hoàn lượt; chưa chốt reading có chuyển `STOPPED_CRISIS` không.
+- Crisis ở bước hỏi tiếp: schema hiện đặt followup `FAILED / CRISIS` và hoàn lượt (và token nếu có); chưa chốt reading có chuyển `STOPPED_CRISIS` không.
 
 ## Giới hạn nội dung
 

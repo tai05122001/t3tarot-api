@@ -16,14 +16,18 @@ Mục tiêu: nhìn tên là biết file thuộc module nào, làm vai trò gì; 
 | --- | --- | --- | --- | --- |
 | Một lượt xem bài | `Reading` | `reading` | `/readings` | `reading_*`, `readingId` |
 | Lá hằng ngày | `kind = DAILY` | `kind = 'DAILY'` | chưa có | `flow="daily"` |
-| Trải 3 hoặc 5 lá | `kind = SPREAD`, `SpreadType` | `kind = 'SPREAD'`, `spread_type` | chưa có | `flow="spread"` |
+| Trải 1, 3, 5 hoặc 7 lá (trả token) | `kind = SPREAD`, `SpreadType` (`ONE_CARD`, `THREE_CARD`, `FIVE_CARD`, `SEVEN_CARD`) | `kind = 'SPREAD'`, `spread_type` | `POST /readings` | `flow="spread"` |
 | Câu hỏi tiếp | `Followup` | `followup` | `/readings/{readingId}/followups` | `followup_*`, `followupId` |
-| Lượt trải mỗi tuần | `SpreadQuota` | `spread_quota` | không có | `quota_*` |
+| Token (đơn vị trả phí của người dùng; mã nội bộ `credit`, không lẫn với token của LLM) | `credit`, `CreditApi`, `PricingPolicy` | `credit_wallet`, `credit_ledger`, `user_daily_activity` | `/credits/wallet`, `/credits/ledger` | `credit_*` |
+| Ví, sổ cái | `Wallet`, `Ledger` | `credit_wallet`, `credit_ledger` (`entry_type`: `GRANT`, `DEBIT`, `REFUND`, `EXPIRE`, `TOPUP`, `ADJUST`) | `/credits/wallet`, `/credits/ledger` | |
+| Số câu hỏi trả trước, giá snapshot | `questionLimit`, `creditCost`, `priceVersion` | `question_limit`, `credit_cost`, `price_version` | `questionLimit`, `creditCost` | |
+| Duyệt Card KB của ADMIN | `kbadmin` (feature của module `content`) | `card_meaning.status`, `content_version.status` | `/admin/content/versions/...` | |
+| Cấu hình LLM provider | `providerconfig` (feature của module `interpretation`) | `llm_provider_config` | `/admin/llm-providers` | |
 | Lá bài, bộ bài | `Card`, `Deck` | `card`, `deck` | `/cards` (đề xuất) | `cardId`, `deckId` |
 | Lá ngược | `isReversed` | `is_reversed` | `isReversed` | |
 | Chế độ lá ngược | `ReversalMode` | `reversal_mode` | `reversalMode` | |
 | Phiên bản nội dung | `ContentVersion` | `content_version` | | `contentVersion` |
-| Hoàn lượt | `refund...` | | | `followup_refund_total` |
+| Hoàn lượt, hoàn token | `refund...` | `credit_refunded_at` | | `followup_refund_total` |
 | Lease sinh luận giải | `lease...` | `lease_owner`, `lease_until` | | |
 
 Viết `followup` liền, không `followUp`, không `follow_up`. Thêm khái niệm mới thì thêm dòng vào bảng này trước khi đặt tên ở chỗ khác.
@@ -33,7 +37,7 @@ Viết `followup` liền, không `followUp`, không `follow_up`. Thêm khái ni�
 ### Package
 
 - Chữ thường, một từ, số ít, không gạch dưới: `reading`, `followup`, `passwordlogin`, `shared`.
-- Module: `identity`, `content`, `reading`, `interpretation`, `followup`, `safety`, `privacy`, `audit`, `common`.
+- Module: `identity`, `content`, `credit`, `reading`, `interpretation`, `followup`, `safety`, `privacy`, `audit`, `common`.
 - Package con trong module theo hai cấp: `<feature>` (một từ, đặt theo từ điển thuật ngữ, thêm `shared` cho phần dùng chung) rồi thư mục vai trò, chỉ gồm `controller`, `dto`, `service`, `repository`, `entity`, `enumeration`, `policy`, `client`, `config` (xem "Cấu trúc trong module" ở `structure.md`). Trong `common` chia theo nhóm kỹ thuật: `constant`, `error`, `idempotency`, `random`, `security`, `time`, `web`; nhóm đầy thì chia tiếp một cấp theo mối quan tâm (`security/jwt`, `security/ratelimit`), xem mục "Đặt file trong `common`" ở `structure.md`.
 
 ### Class theo vai trò
@@ -90,7 +94,7 @@ Không dùng tiền tố `I` cho interface, không dùng hậu tố `Impl`, `Man
   - Đúng: `returnsExistingCardWhenDrawnTwiceSameDay`, `onlyOneClaimSucceedsWhenFiveRequestsRace`, `refundsExactlyOnceWhenLlmFails`.
   - Sai: `test1`, `testDraw`, `shouldWork`, `happyCase`.
   - Lý do: khi test đỏ, tên test đọc lên là biết quy tắc nghiệp vụ nào bị vỡ.
-- Nhóm ca bằng `@Nested` theo kịch bản (ví dụ `WhenQuotaExhausted`), tương ứng "suite theo luồng nghiệp vụ".
+- Nhóm ca bằng `@Nested` theo kịch bản (ví dụ `WhenBalanceInsufficient`), tương ứng "suite theo luồng nghiệp vụ".
 - Dữ liệu giả đặt tên theo vai: `USER_A`, `USER_B`, `READING_OF_USER_A`. Không dùng dữ liệu thật.
 
 ## Database và migration
@@ -99,7 +103,7 @@ Theo quy ước trong ERD:
 
 | Đối tượng | Quy tắc | Ví dụ |
 | --- | --- | --- |
-| Bảng | snake_case, số ít | `reading`, `spread_quota` |
+| Bảng | snake_case, số ít | `reading`, `credit_ledger` |
 | Cột | snake_case | `followup_count` |
 | Khoá ngoại | `<bảng>_id` | `reading_id`, `user_id` |
 | Mốc thời điểm | `*_at`, kiểu `timestamptz` | `drawn_at` |

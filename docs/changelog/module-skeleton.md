@@ -1,17 +1,17 @@
 # Module skeleton
 
-Cập nhật lần cuối: 2026-11-18 · Trạng thái: Đang phát triển
+Cập nhật lần cuối: 2026-12-03 · Trạng thái: Đang phát triển
 
 ## Tóm tắt
 
-Tách code thành 8 module Spring Modulith (`identity`, `content`, `reading`, `interpretation`, `followup`, `safety`, `privacy`, `audit`) cạnh module `common` (OPEN). Mới có khung package, chưa có nghiệp vụ.
+Tách code thành 9 module Spring Modulith (`identity`, `content`, `reading`, `credit`, `interpretation`, `followup`, `safety`, `privacy`, `audit`) cạnh module `common` (OPEN). `credit` (ví token) thêm ở đợt token; `followup`, `safety`, `privacy` vẫn chỉ có khung.
 
 ## Thay đổi gì
 
 - Mỗi module có `package-info.java` với `@ApplicationModule(allowedDependencies = {...})`.
 - Mỗi module chỉ có package gốc và `package-info.java` (khai báo `@ApplicationModule` và các phụ thuộc cho phép); thư mục feature được tạo khi module có tính năng đầu tiên, theo `.claude/skills/project-structure/references/structure.md`. Module `identity` đã có feature (xem `identity-authentication`).
-- Phụ thuộc cho phép: `identity`, `content`, `safety` → `audit`, `common`; `reading` → `content`, `audit`, `common`; `interpretation`, `followup` → `reading`, `content`, `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`.
-- Chưa có `<Module>Api` (interface công khai) ở package gốc của module nào.
+- Phụ thuộc cho phép: `safety` → `audit`, `common`; `content` → `audit`, `common` (`kbadmin` ghi audit); `identity` → `audit`, `credit`, `common` (đăng nhập ghi hoạt động theo ngày qua `CreditApi`); `credit` → `common`; `reading` → `content`, `audit`, `credit`, `common`; `interpretation`, `followup` → `reading`, `content`, `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`.
+- `<Module>Api` ở package gốc: `content` có `ContentApi`, `audit` có `AuditApi`, `credit` có `CreditApi` (xem `card-kb`, `daily-card`, `credit-wallet`); các module còn lại chưa có.
 
 ## Vì sao
 

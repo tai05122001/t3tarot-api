@@ -31,6 +31,7 @@ public final class IdentityTestProperties {
                 5,
                 Duration.ofMinutes(15),
                 4,
+                Duration.ofMinutes(5),
                 new IdentityProperties.Google(
                         List.of(GoogleTokenFactory.CLIENT_ID),
                         "https://www.googleapis.com/oauth2/v3/certs",

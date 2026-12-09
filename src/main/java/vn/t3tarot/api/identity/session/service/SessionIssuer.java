@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import vn.t3tarot.api.common.random.UuidV7Generator;
 import vn.t3tarot.api.common.security.Role;
+import vn.t3tarot.api.credit.CreditApi;
 import vn.t3tarot.api.identity.session.dto.response.TokenResponse;
 import vn.t3tarot.api.identity.session.repository.AuthSessionHotPathRepository;
 import vn.t3tarot.api.identity.shared.config.IdentityProperties;
@@ -26,6 +27,7 @@ class SessionIssuer {
     private final AuthSessionHotPathRepository sessions;
     private final AppUserHotPathRepository users;
     private final IdentityProperties properties;
+    private final CreditApi creditApi;
 
     TokenResponse start(UUID userId, UUID identityId, ClientInfo clientInfo, Instant now) {
         OpaqueToken refreshToken = opaqueTokens.generate();
@@ -39,6 +41,7 @@ class SessionIssuer {
                 clientInfo.ipAddress(),
                 now,
                 now.plus(properties.refreshTokenTtl()));
+        creditApi.recordActivity(userId);
         return issue(userId, sessionId, refreshToken, now);
     }
 

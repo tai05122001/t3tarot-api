@@ -27,6 +27,10 @@ Agent viết ở level principal và không gắn với dự án: không chứa 
 | `devops-engineer` | Build, container, CI/CD, cấu hình và secret, deploy và rollback |
 | `sre-ops-engineer` | SLI/SLO, metric, log, alert, chịu lỗi, sự cố |
 | `project-manager` | Làm rõ yêu cầu, chia vertical slice, rủi ro, quyết định; không code |
+| `business-analyst` | Viết rõ logic nghiệp vụ: quy tắc, state machine, công thức, phân quyền, ca biên, tiêu chí nghiệm thu; dò mâu thuẫn và lỗ hổng; không code, không tự chốt |
+| `research-engineer` | Tìm và tổng hợp dữ liệu từ web thành bản ghi có nguồn, mức đồng thuận, độ tin cậy, bản quyền; không bịa, không chép nguyên văn |
+| `data-engineer` | Event tracking, pipeline, mô hình dữ liệu phân tích, chất lượng dữ liệu, lưu giữ và xoá, ẩn danh hoá PII, chi phí dữ liệu |
+| `data-analyst` | Biến câu hỏi sản phẩm thành chỉ số, phân tích, phễu, retention, chi phí theo tính năng, A/B test, khuyến nghị có bằng chứng |
 | `ui-ux-designer` | Luồng người dùng, màn hình, trạng thái UI, accessibility, yêu cầu dữ liệu cho API |
 
 Mỗi agent có cùng bộ khung: nạp bối cảnh → nguyên tắc → cách làm → checklist → dừng và hỏi khi → đầu ra → phối hợp.

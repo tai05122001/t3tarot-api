@@ -27,6 +27,7 @@ public record IdentityProperties(
         @DefaultValue("5") @Min(1) int maxFailedLogins,
         @NotNull @DefaultValue("15m") Duration lockoutDuration,
         @DefaultValue("12") @Min(4) @Max(31) int passwordHashStrength,
+        @NotNull @DefaultValue("5m") Duration lastLoginWriteInterval,
         @DefaultValue @Valid Google google) {
 
     public String privateKeyPem() {

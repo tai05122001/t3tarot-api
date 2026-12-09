@@ -1,0 +1,33 @@
+{
+  "topic": "GENERAL",
+  "group": "SAMPLE",
+  "status": "DRAFT",
+  "draftedBy": "ai-draft",
+  "generatedAt": "2026-11-21",
+  "cards": [
+    {
+      "id": 0,
+      "code": "THE_FOOL",
+      "nameVi": "Mau",
+      "upright": {
+        "keywordsVi": ["alpha", "beta", "gamma"],
+        "body": "Doan mau thuan thang.",
+        "senses": [
+          {"type": "CORE", "summaryVi": "Nghia cot loi mau."},
+          {"type": "CLASSICAL_WAITE", "summaryVi": "Nghia co dien mau."}
+        ],
+        "sourceConfidence": "MEDIUM",
+        "notes": "SECRET-REVIEWER-NOTE"
+      },
+      "reversed": {
+        "keywordsVi": ["delta", "epsilon"],
+        "body": "Doan mau nguoc.",
+        "senses": [
+          {"type": "EXCESS", "summaryVi": "Nghia thai qua mau."}
+        ],
+        "sourceConfidence": "LOW",
+        "notes": "SECRET-REVIEWER-NOTE"
+      }
+    }
+  ]
+}

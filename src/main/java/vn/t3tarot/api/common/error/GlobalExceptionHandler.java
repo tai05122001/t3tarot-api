@@ -47,7 +47,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         } else {
             log.debug("Api exception code={}", errorCode.code());
         }
-        return toResponse(ProblemDetail.forStatus(errorCode.httpStatus()), errorCode, List.of());
+        ResponseEntity<Object> response = toResponse(ProblemDetail.forStatus(errorCode.httpStatus()), errorCode, List.of());
+        if (ex instanceof RateLimitedException rateLimited) {
+            return ResponseEntity.status(response.getStatusCode())
+                    .header(HttpHeaders.RETRY_AFTER, String.valueOf(rateLimited.getRetryAfterSeconds()))
+                    .body(response.getBody());
+        }
+        return response;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

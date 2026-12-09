@@ -13,6 +13,7 @@ t3tarot-api/
 ├── curl/<module>/<NN>-<tên>.curl  curl happy case mỗi endpoint, cùng request với bruno/
 ├── docs/                         tài liệu gốc của dự án (spec, ERD)
 │   ├── api/endpoints.md          danh sách và thống kê mọi endpoint, workflow endpoint cập nhật mỗi lần thêm hoặc sửa
+│   ├── pricing/                  tài liệu giá (token-packs.md: bảng giá gói nạp đề xuất)
 │   └── changelog/                changelog theo feature (README.md là mục lục), sửa đè khi feature đổi
 ├── .claude/                      cấu hình AI, bản đồ ở .claude/README.md
 │   ├── agents/<vai-trò>.md       agent theo vai trò
@@ -37,9 +38,9 @@ t3tarot-api/
     │   │   │   └── ratelimit/    RateLimitConfig, RateLimitProperties, RateLimitCounter, RateLimitDecision
     │   │   ├── time/             VietnamClock, bean Clock
     │   │   └── web/              RequestIdFilter, PageQuery, PageResponse
-    │   └── <module>/             identity, content, reading, interpretation, followup, safety, privacy, audit
+    │   └── <module>/             identity, content, credit, reading, interpretation, followup, safety, privacy, audit
     │       ├── <Module>Api.java  chỉ khi module khác cần gọi: interface công khai, record trả ra ngoài, event
-    │       ├── <feature>/        mỗi tính năng một thư mục (identity: register, passwordlogin, sociallogin, session, emailverification)
+    │       ├── <feature>/        mỗi tính năng một thư mục (identity: register, passwordlogin, sociallogin, session, emailverification; content: catalog, kbadmin, kbimport; credit: wallet, ledger; reading: dailycard, history, spread; interpretation: providerconfig)
     │       │   └── controller/ dto/{request,response}/ service/ repository/ entity/ enumeration/ policy/ client/ config/
     │       └── shared/           thứ từ 2 feature trở lên dùng chung, cùng bộ thư mục vai trò như trên
     ├── main/resources/
@@ -88,6 +89,18 @@ identity/
 ├── emailverification/   controller/ dto/request/ service/ repository/ client/ config/
 └── shared/              config/ controller/ entity/ enumeration/ policy/ repository/ service/
 ```
+
+Ví dụ module `credit` (ví token), `CreditApi` ở gốc module vì `reading` và `identity` gọi:
+
+```
+credit/
+├── CreditApi.java (và record kết quả: CreditChargeResult, CreditRefundResult, PriceQuote, PricedSpread...)
+├── wallet/    controller/ dto/response/ entity/ enumeration/ repository/ service/   (GET /credits/wallet, CreditWalletHotPathRepository)
+├── ledger/    controller/ dto/response/ entity/ repository/ service/                 (GET /credits/ledger)
+└── shared/    config/ enumeration/ policy/                                          (CreditProperties, CreditErrorCode, PricingPolicy)
+```
+
+Ràng buộc Modulith (`allowedDependencies` trong `package-info.java`, kiểm bằng `ModularityTests`): `identity` → `audit`, `credit`, `common`; `content` → `audit`, `common`; `credit` → `common`; `reading` → `content`, `audit`, `credit`, `common`; `interpretation` → `reading`, `content`, `audit`, `common`; `followup` → `reading`, `content`, `audit`, `common`; `safety` → `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`. Thêm phụ thuộc mới là đổi ranh giới module: dừng và hỏi.
 
 1. Mọi class thuộc đúng một đường dẫn `<module>/<feature>/<vai-trò>/`. Cấm package theo tầng ngay dưới module (`domain`, `infra`, `usecase`, `web`, `service`, `controller`...), cấm class đặt thẳng trong thư mục feature, và cấm class đặt thẳng trong `dto` (phải vào `dto/request` hoặc `dto/response`). Module chưa có feature thì chỉ có package gốc và `package-info.java`, không giữ thư mục rỗng.
 2. **Feature** là một khả năng mà người dùng gọi tới hoặc một mảng nghiệp vụ độc lập (`passwordlogin`, `sociallogin`, `session`). Tên một từ, chữ thường, số ít, không gạch dưới, đặt theo từ điển thuật ngữ. Mỗi controller thuộc đúng một feature. Thêm feature mới: dừng và hỏi.

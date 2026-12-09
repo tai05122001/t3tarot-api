@@ -32,6 +32,7 @@ class IdentityPropertiesTest {
                 base.maxFailedLogins(),
                 base.lockoutDuration(),
                 strength,
+                base.lastLoginWriteInterval(),
                 base.google());
     }
 
