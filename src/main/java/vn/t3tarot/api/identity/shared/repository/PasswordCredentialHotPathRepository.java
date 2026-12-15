@@ -30,9 +30,17 @@ public class PasswordCredentialHotPathRepository {
 
     private static final String RECORD_FAILURE = """
             UPDATE password_credential
-            SET failed_login_count = LEAST(failed_login_count + 1, :maxFailedLogins),
-                locked_until = CASE WHEN failed_login_count + 1 >= :maxFailedLogins
-                                    THEN :lockedUntil ELSE locked_until END,
+            SET failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now
+                                          THEN 1
+                                          ELSE LEAST(failed_login_count + 1, :maxFailedLogins) END,
+                locked_until = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now
+                                         AND :maxFailedLogins <= 1
+                                    THEN CAST(:lockedUntil AS timestamptz)
+                                    WHEN locked_until IS NOT NULL AND locked_until <= :now
+                                    THEN NULL
+                                    WHEN failed_login_count + 1 >= :maxFailedLogins
+                                    THEN CAST(:lockedUntil AS timestamptz)
+                                    ELSE locked_until END,
                 updated_at = :now
             WHERE user_id = :userId
             """;

@@ -11,5 +11,8 @@ public interface CreditApi {
 
     CreditRefundResult refund(UUID userId, UUID readingId, IdempotencyKey chargeKey);
 
+    CreditRewardResult reward(
+            UUID userId, long amount, String sourceRef, IdempotencyKey idempotencyKey, RewardCap cap);
+
     void recordActivity(UUID userId);
 }

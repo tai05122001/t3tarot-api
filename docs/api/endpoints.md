@@ -1,6 +1,6 @@
 # Danh sách endpoint
 
-Cập nhật lần cuối: 2026-12-03 · Tổng: 27 endpoint JSON (cộng một trang HTML xác minh email không tính vào thống kê)
+Cập nhật lần cuối: 2026-12-15 · Tổng: 31 endpoint JSON (cộng một trang HTML xác minh email không tính vào thống kê)
 
 Tài liệu đọc nhanh mọi endpoint đang có trong code, dùng để thống kê và tra cứu khi chưa mở được Swagger UI. Nguồn sự thật vẫn là code và Swagger (`/swagger-ui/index.html`, `/v3/api-docs` khi `SWAGGER_ENABLED=true`). Workflow `create-endpoint` và `modify-endpoint` cập nhật file này mỗi lần thêm hoặc sửa endpoint; quy tắc ghi ở cuối file. Happy case: collection Bruno ở `bruno/` (mở bằng Open Collection, xem [bruno/README.md](../../bruno/README.md)), curl ở `curl/` ([curl/README.md](../../curl/README.md)).
 
@@ -13,14 +13,16 @@ Tài liệu đọc nhanh mọi endpoint đang có trong code, dùng để thốn
 | identity | sociallogin | 1 | 1 | 0 | 0 |
 | identity | session | 5 | 2 | 3 | 0 |
 | identity | emailverification | 2 | 2 | 0 | 0 |
+| identity | profile | 3 | 0 | 3 | 0 |
 | reading | dailycard | 1 | 0 | 1 | 0 |
 | reading | history | 2 | 0 | 2 | 0 |
 | reading | spread | 1 | 0 | 1 | 0 |
+| reading | stats | 1 | 0 | 1 | 0 |
 | credit | wallet | 1 | 0 | 1 | 0 |
 | credit | ledger | 1 | 0 | 1 | 0 |
 | content | kbadmin | 9 | 0 | 0 | 9 |
 | interpretation | providerconfig | 2 | 0 | 0 | 2 |
-| **Tổng** | | **27** | **7** | **9** | **11** |
+| **Tổng** | | **31** | **7** | **13** | **11** |
 
 ## Bảng tổng hợp
 
@@ -30,10 +32,10 @@ Tài liệu đọc nhanh mọi endpoint đang có trong code, dùng để thốn
 | 2 | POST | `/auth/login` | identity / passwordlogin | Công khai | Không | Website, iOS, Android | 200 | 2026-11-19 | Đang phát triển | [02-login](../../curl/identity/02-login.curl) |
 | 3 | POST | `/auth/social/google` | identity / sociallogin | Công khai | Không | Website, iOS, Android | 200 | 2026-11-19 | Đang phát triển | [03-social-google](../../curl/identity/03-social-google.curl) |
 | 4 | POST | `/auth/refresh` | identity / session | Công khai | Không | Website, iOS, Android | 200 | 2026-11-19 | Đang phát triển | [04-refresh](../../curl/identity/04-refresh.curl) |
-| 5 | POST | `/auth/logout` | identity / session | Công khai | Không | Website, iOS, Android | 204 | 2026-11-19 | Đang phát triển | [05-logout](../../curl/identity/05-logout.curl) |
-| 6 | POST | `/auth/logout-all` | identity / session | Access token | Không | Website, iOS, Android | 204 | 2026-11-19 | Đang phát triển | [06-logout-all](../../curl/identity/06-logout-all.curl) |
+| 5 | POST | `/auth/logout` | identity / session | Công khai | Không | Website, iOS, Android | 204 | 2026-12-14 | Đang phát triển | [05-logout](../../curl/identity/05-logout.curl) |
+| 6 | POST | `/auth/logout-all` | identity / session | Access token | Không | Website, iOS, Android | 204 | 2026-12-14 | Đang phát triển | [06-logout-all](../../curl/identity/06-logout-all.curl) |
 | 7 | GET | `/auth/sessions` | identity / session | Access token | Không | Website, iOS, Android | 200 | 2026-11-19 | Đang phát triển | [07-sessions-list](../../curl/identity/07-sessions-list.curl) |
-| 8 | DELETE | `/auth/sessions/{sessionId}` | identity / session | Access token | Không | Website, iOS, Android | 204 | 2026-11-19 | Đang phát triển | [08-session-revoke](../../curl/identity/08-session-revoke.curl) |
+| 8 | DELETE | `/auth/sessions/{sessionId}` | identity / session | Access token | Không | Website, iOS, Android | 204 | 2026-12-14 | Đang phát triển | [08-session-revoke](../../curl/identity/08-session-revoke.curl) |
 | 9 | POST | `/auth/email/verify` | identity / emailverification | Công khai | Không | Website, iOS, Android | 204 | 2026-11-19 | Đang phát triển | [09-email-verify](../../curl/identity/09-email-verify.curl) |
 | 10 | POST | `/auth/email/resend` | identity / emailverification | Công khai | Bắt buộc | Website, iOS, Android | 202 | 2026-11-19 | Đang phát triển | [10-email-resend](../../curl/identity/10-email-resend.curl) |
 | 11 | POST | `/readings/daily` | reading / dailycard | Access token | Bắt buộc | Website, iOS, Android | 201 (bốc mới), 200 (đã có) | 2026-11-21 | Đang phát triển | [11-daily-card](../../curl/reading/11-daily-card.curl) |
@@ -53,8 +55,12 @@ Tài liệu đọc nhanh mọi endpoint đang có trong code, dùng để thốn
 | 25 | POST | `/admin/content/versions/{versionId}/meanings/{meaningId}/publish` | content / kbadmin | `ROLE_ADMIN` | Bắt buộc | Website (trang quản trị) | 200 | 2026-12-03 | Đang phát triển | [25-kb-meaning-publish](../../curl/content/25-kb-meaning-publish.curl) |
 | 26 | POST | `/admin/content/versions/{versionId}/meanings/bulk-approve` | content / kbadmin | `ROLE_ADMIN` | Bắt buộc | Website (trang quản trị) | 200 | 2026-12-03 | Đang phát triển | [26-kb-meanings-bulk-approve](../../curl/content/26-kb-meanings-bulk-approve.curl) |
 | 27 | POST | `/admin/content/versions/{versionId}/meanings/bulk-publish` | content / kbadmin | `ROLE_ADMIN` | Bắt buộc | Website (trang quản trị) | 200 | 2026-12-03 | Đang phát triển | [27-kb-meanings-bulk-publish](../../curl/content/27-kb-meanings-bulk-publish.curl) |
+| 28 | GET | `/users/me` | identity / profile | Access token | Không | Website, iOS, Android | 200 | 2026-12-15 | Đang phát triển | [28-profile-view](../../curl/identity/28-profile-view.curl) |
+| 29 | PATCH | `/users/me` | identity / profile | Access token | Bắt buộc (không lưu) | Website, iOS, Android | 200 | 2026-12-15 | Đang phát triển | [29-profile-update](../../curl/identity/29-profile-update.curl) |
+| 30 | GET | `/users/me/stats` | reading / stats | Access token | Không | Website, iOS, Android | 200 | 2026-12-14 | Đang phát triển | [30-user-stats](../../curl/reading/30-user-stats.curl) |
+| 31 | GET | `/users/me/avatars` | identity / profile | Access token | Không | Website, iOS, Android | 200 | 2026-12-15 | Đang phát triển | [31-profile-avatars](../../curl/identity/31-profile-avatars.curl) |
 
-Client: endpoint 1 đến 16 dùng chung cho website, iOS và Android (theo changelog `identity-authentication`, `credit-wallet`, `spread-reading`); chưa có app phát hành nên chưa có phiên bản app tối thiểu. Endpoint 17 đến 27 (`/admin/**`) chỉ trang quản trị trên website gọi, app mobile không gọi. Mọi `/admin/**` cần access token có claim `roles` chứa `ADMIN` (`ROLE_ADMIN`): không token trả `401`, token `USER` trả `403 error.auth.forbidden`. Claim `roles` đổi khi cấp token mới (tối đa 15 phút, hoặc ngay lúc refresh).
+Client: endpoint 1 đến 16 và 28 đến 30 dùng chung cho website, iOS và Android (theo changelog `identity-authentication`, `credit-wallet`, `spread-reading`, `identity-profile`, `reading-stats`); chưa có app phát hành nên chưa có phiên bản app tối thiểu. Endpoint 17 đến 27 (`/admin/**`) chỉ trang quản trị trên website gọi, app mobile không gọi. Mọi `/admin/**` cần access token có claim `roles` chứa `ADMIN` (`ROLE_ADMIN`): không token trả `401`, token `USER` trả `403 error.auth.forbidden`. Claim `roles` đổi khi cấp token mới (tối đa 15 phút, hoặc ngay lúc refresh).
 
 Số thứ tự trùng tên file Bruno và curl: `bruno/<module>/<NN>-<tên>.bru`, `curl/<module>/<NN>-<tên>.curl`.
 
@@ -70,7 +76,7 @@ Số thứ tự trùng tên file Bruno và curl: `bruno/<module>/<NN>-<tên>.bru
   | --- | --- | --- |
   | 400 | `error.invalid_request.malformed` | Body không phải JSON hợp lệ |
   | 400 | `error.invalid_param.is_invalid` | Vi phạm validate; chi tiết từng field trong `errors` (`error.invalid_param.is_missing`, `length_out_of_range`, `invalid_format`, `out_of_range`, `invalid_type`) |
-  | 401 | `error.auth.unauthenticated` | Endpoint cần token mà thiếu, hết hạn hoặc sai token |
+  | 401 | `error.auth.unauthenticated` | Endpoint cần token mà thiếu, hết hạn, sai token hoặc thuộc phiên đã bị thu hồi (logout, logout-all, thu hồi phiên; xem endpoint 5, 6, 8) |
   | 405 | `error.http.method_not_allowed` | Sai method |
   | 415 | `error.http.unsupported_media_type` | Không gửi `Content-Type: application/json` |
   | 500 | `error.server.internal` | Lỗi không lường trước |
@@ -108,7 +114,7 @@ Thành công `201`: `{userId: uuid}`. Email đã có tài khoản vẫn trả `2
 | `username` | string | Có | Tối đa 32 ký tự |
 | `password` | string | Có | Tối đa 72 byte |
 
-Thành công `200`: token response. Sai 5 lần liên tiếp thì khoá 15 phút; khi đang khoá vẫn trả `invalid_credentials`. Trước khi kiểm mật khẩu, server giới hạn số lần thử theo username (mặc định 10 lần mỗi 60 giây, không phân biệt hoa thường; tính cả username không tồn tại) và theo IP khi bật (mặc định tắt); giới hạn số lượt băm mật khẩu chạy đồng thời. Vượt giới hạn trả `429` kèm header `Retry-After` (giây); client nên chờ rồi thử lại, không thử lại ngay.
+Thành công `200`: token response. Sai 5 lần liên tiếp thì khoá 30 phút; khi đang khoá vẫn trả `invalid_credentials`; khoá hết hạn thì lần sai kế tiếp tính lại từ 1. Trước khi kiểm mật khẩu, server giới hạn số lần thử theo username (mặc định 10 lần mỗi 60 giây, không phân biệt hoa thường; tính cả username không tồn tại) và theo IP khi bật (mặc định tắt); giới hạn số lượt băm mật khẩu chạy đồng thời. Vượt giới hạn trả `429` kèm header `Retry-After` (giây); client nên chờ rồi thử lại, không thử lại ngay.
 
 | HTTP | Mã lỗi riêng |
 | --- | --- |
@@ -154,13 +160,13 @@ Thu hồi phiên của refresh token. Luôn trả `204`, kể cả token không 
 | --- | --- | --- | --- |
 | `refreshToken` | string | Có | Tối đa 128 ký tự |
 
-Thành công `204`, không body. Không có mã lỗi riêng.
+Thành công `204`, không body. Không có mã lỗi riêng. Access token của các phiên bị thu hồi bị từ chối ngay (`401 error.auth.unauthenticated`) nhờ denylist Redis theo `sid` (khoá `rv:sid:<sessionId>`, hạn bằng thời hạn access token). Ngoại lệ: Redis lỗi lúc kiểm thì cho qua (fail-open), nên khi đó access token chỉ hết hiệu lực khi tự hết hạn (tối đa 15 phút); Redis lỗi lúc ghi thì thu hồi ở DB vẫn thành công và `204` vẫn trả như thường. Tắt bằng `JWT_ACCESS_TOKEN_REVOCATION_ENABLED=false` (khi đó access token dùng được đến khi hết hạn).
 
 ### 6. POST `/auth/logout-all`
 
 Thu hồi mọi phiên của người gọi. Không body.
 
-Thành công `204`. Không có mã lỗi riêng. Access token đã cấp vẫn dùng được đến khi hết hạn (tối đa 15 phút).
+Thành công `204`. Không có mã lỗi riêng. Access token của các phiên bị thu hồi bị từ chối ngay (`401 error.auth.unauthenticated`) nhờ denylist Redis theo `sid` (khoá `rv:sid:<sessionId>`, hạn bằng thời hạn access token). Ngoại lệ: Redis lỗi lúc kiểm thì cho qua (fail-open), nên khi đó access token chỉ hết hiệu lực khi tự hết hạn (tối đa 15 phút); Redis lỗi lúc ghi thì thu hồi ở DB vẫn thành công và `204` vẫn trả như thường. Tắt bằng `JWT_ACCESS_TOKEN_REVOCATION_ENABLED=false` (khi đó access token dùng được đến khi hết hạn). Gọi lại endpoint cần token bằng access token của chính phiên vừa thu hồi trả `401`.
 
 ### 7. GET `/auth/sessions`
 
@@ -176,7 +182,7 @@ Thu hồi một phiên của người gọi.
 | --- | --- | --- |
 | `sessionId` | uuid | Sai định dạng: `400` với `error.invalid_param.invalid_type` |
 
-Thành công `204`.
+Thành công `204`. Chỉ khi phiên của người gọi thật sự bị thu hồi ở lần gọi này thì access token của phiên đó mới bị đưa vào denylist (phiên của người khác không bao giờ bị ghi). Access token của các phiên bị thu hồi bị từ chối ngay (`401 error.auth.unauthenticated`) nhờ denylist Redis theo `sid` (khoá `rv:sid:<sessionId>`, hạn bằng thời hạn access token). Ngoại lệ: Redis lỗi lúc kiểm thì cho qua (fail-open), nên khi đó access token chỉ hết hiệu lực khi tự hết hạn (tối đa 15 phút); Redis lỗi lúc ghi thì thu hồi ở DB vẫn thành công và `204` vẫn trả như thường. Tắt bằng `JWT_ACCESS_TOKEN_REVOCATION_ENABLED=false` (khi đó access token dùng được đến khi hết hạn).
 
 | HTTP | Mã lỗi riêng |
 | --- | --- |
@@ -281,7 +287,7 @@ Sổ cái token của người gọi, mới nhất trước (server quyết đ�
 | `page` | integer | 0 | Từ 0 trở lên |
 | `size` | integer | 20 | 1 đến 50 |
 
-Thành công `200`: `{items: [...], page, size, totalItems, totalPages, hasNext}`. Mỗi phần tử: `{id: number, type: "GRANT"|"DEBIT"|"REFUND"|"EXPIRE"|"TOPUP"|"ADJUST", amount, freeDelta, paidDelta, balanceAfter, cycleNo, readingId: uuid|null, followupId: uuid|null, priceVersion: string|null, occurredAt: instant}`. Số có dấu: `DEBIT` và `EXPIRE` âm. `amount = freeDelta + paidDelta`.
+Thành công `200`: `{items: [...], page, size, totalItems, totalPages, hasNext}`. Mỗi phần tử: `{id: number, type: "GRANT"|"DEBIT"|"REFUND"|"EXPIRE"|"TOPUP"|"ADJUST"|"REWARD", amount, freeDelta, paidDelta, balanceAfter, cycleNo, readingId: uuid|null, followupId: uuid|null, priceVersion: string|null, occurredAt: instant}`. Số có dấu: `DEBIT` và `EXPIRE` âm. `amount = freeDelta + paidDelta`.
 
 | HTTP | Mã lỗi riêng |
 | --- | --- |
@@ -514,13 +520,95 @@ Thành công `200`: như endpoint 26.
 | 404 | `error.resource.not_found` (version lạ) |
 | 409 | `error.content_version.not_editable` |
 
+### 28. GET `/users/me`
+
+Hồ sơ của người gọi. `userId` lấy từ token. Chỉ đọc, không `Idempotency-Key`. Không log username, email, tên hiển thị, số điện thoại, ngày sinh.
+
+Thành công `200`: `{userId: uuid, username: string|null, displayName: string|null, email: string|null, reversalMode: "OFF"|"BLOCKED"|"OPPOSITE", questionRetentionDays: integer, readingCount: long, createdAt: instant, phone: string|null, avatarCode: string|null, birthDate: date|null, zodiacSign: string|null}`.
+
+- `phone`: số điện thoại liên hệ dạng E.164 đúng như đã lưu (ví dụ `+84912345678`), chưa xác minh, không duy nhất; `null` khi chưa đặt hoặc đã xoá.
+- `avatarCode`: mã avatar đã chọn từ bộ có sẵn (xem endpoint 31); `null` khi chưa chọn.
+- `birthDate`: ngày sinh dương lịch `yyyy-MM-dd`; `null` khi chưa đặt.
+- `zodiacSign`: cung hoàng đạo suy ra khi đọc từ `birthDate` (không lưu cột), một trong `ARIES`, `TAURUS`, `GEMINI`, `CANCER`, `LEO`, `VIRGO`, `LIBRA`, `SCORPIO`, `SAGITTARIUS`, `CAPRICORN`, `AQUARIUS`, `PISCES`; `null` khi `birthDate` là `null`. Bảng cố định theo dương lịch, không đổi theo năm (giả định theo thông lệ): ARIES 21/3-19/4, TAURUS 20/4-20/5, GEMINI 21/5-20/6, CANCER 21/6-22/7, LEO 23/7-22/8, VIRGO 23/8-22/9, LIBRA 23/9-22/10, SCORPIO 23/10-21/11, SAGITTARIUS 22/11-21/12, CAPRICORN 22/12-19/1, AQUARIUS 20/1-18/2, PISCES 19/2-20/3 (29/2 thuộc PISCES).
+- Bốn field mới luôn có mặt trong body, `null` với tài khoản chưa đặt (kể cả tài khoản tạo trước khi có field).
+
+- `username`: tên đăng nhập của đăng nhập mật khẩu (giữ nguyên chữ hoa thường khi đăng ký); `null` khi tài khoản không có đăng nhập mật khẩu (chỉ Google).
+- `email`: `email_normalized` (chữ thường, đầy đủ, không che) của identity đã xác minh (`verified_at` có giá trị), ưu tiên `EMAIL` rồi `GOOGLE`; `null` khi chưa có identity nào đã xác minh. Không có `maskedEmail`.
+- `displayName`: `null` khi chưa đặt. `reversalMode`, `questionRetentionDays` (7 đến 30), `createdAt` lấy từ tài khoản.
+- `readingCount`: số reading của người gọi ở mọi trạng thái (daily và trải bài), cùng cách đếm với `totalItems` của endpoint 12.
+
+| HTTP | Mã lỗi riêng |
+| --- | --- |
+| 403 | `error.auth.forbidden` (tài khoản không `ACTIVE`) |
+
+### 29. PATCH `/users/me`
+
+Sửa hồ sơ của người gọi: tên hiển thị, chế độ lá ngược, số điện thoại, avatar, ngày sinh. Nhận bất kỳ tập con nào của năm field; field vắng mặt hoặc `null` giữ nguyên; phải có ít nhất một field có giá trị. Với `phone`, `avatarCode`, `birthDate`, chuỗi rỗng `""` là xoá giá trị (đặt cột về `NULL`) và tính là "có field"; `displayName: ""` vẫn là lỗi.
+
+| Header | Bắt buộc | Ghi chú |
+| --- | --- | --- |
+| `Idempotency-Key` | Có | UUID; chỉ kiểm định dạng, không lưu |
+
+| Field body | Kiểu | Bắt buộc | Ràng buộc |
+| --- | --- | --- | --- |
+| `displayName` | string | Không | Cắt khoảng trắng hai đầu trước; sau đó không rỗng, tối đa 40 code point Unicode (một emoji tính 1), không chứa ký tự điều khiển hay xuống dòng (`Cc`, `Zl`, `Zp`) |
+| `reversalMode` | string | Không | `OFF` hoặc `BLOCKED`; `OPPOSITE` nhận về `422` |
+| `phone` | string | Không | `""` xoá. Bỏ khoảng trắng, dấu chấm, dấu gạch ngang, ngoặc đơn; nếu bắt đầu bằng `0` và đúng 10 chữ số thì thành `+84` cộng 9 chữ số sau số 0; nếu bắt đầu bằng `+` thì phải khớp `^\+[1-9][0-9]{7,14}$`; dạng khác không hợp lệ. Chuỗi gốc dài quá 32 ký tự không hợp lệ. Lưu dạng đã chuẩn hoá (giả định: nhận số nước ngoài dạng E.164, chưa xác nhận với sản phẩm) |
+| `avatarCode` | string | Không | `""` xoá. Phải đúng một mã trong danh sách cho phép (`t3tarot.identity.profile.avatar-codes`, biến `PROFILE_AVATAR_CODES`, mặc định tạm `AVATAR_01` đến `AVATAR_12`), phân biệt hoa thường, không cắt khoảng trắng. Danh sách đọc qua endpoint 31 |
+| `birthDate` | string | Không | `""` xoá. Chỉ `yyyy-MM-dd` (ISO-8601, dương lịch), từ `1900-01-01` đến hôm nay theo `Asia/Ho_Chi_Minh` (`VietnamClock`), hôm nay được chấp nhận |
+
+`zodiacSign` chỉ đọc, không nhận ở `PATCH` (field gửi lên bị bỏ qua). Không đổi được `questionRetentionDays`: field lạ trong body bị bỏ qua (Spring Boot tắt `FAIL_ON_UNKNOWN_PROPERTIES`; đã kiểm bằng test chạy), nên body chỉ có field đó giống body rỗng và trả `400`. Một câu `WITH u AS (UPDATE ... WHERE id = :userId AND status = 'ACTIVE' RETURNING ...) SELECT ...` ghi mọi field (`COALESCE` giữ giá trị cũ cho `displayName`, `reversalMode`; cờ "có cung cấp" cho từng cột mới để phân biệt "không đổi" với "xoá về `NULL`"), nên hai PATCH song song của hai field khác nhau cùng thắng. Mọi field được kiểm trước khi ghi; một field sai thì không field nào được ghi, và mọi field sai của cùng request được báo cùng lúc. Đổi `reversalMode` chỉ ảnh hưởng bài bốc sau, không đổi gì ở reading cũ. App cũ chỉ gửi `displayName` hoặc `reversalMode` chạy y như trước; body trả về có thêm bốn field mới (nullable).
+
+`phone` và `birthDate` là dữ liệu cá nhân: không đưa vào log, audit, metric label; `toString()` của request và entity không in chúng.
+
+Gửi lại cùng request an toàn (gán giá trị tuyệt đối, kết quả giống nhau) vì không lưu `Idempotency-Key`; hệ quả: request cũ gửi lại sau khi thiết bị khác đã đổi cùng field sẽ ghi đè lại giá trị mới.
+
+Thành công `200`: đúng body của endpoint 28 (gồm `readingCount` và bốn field mới).
+
+| HTTP | Mã lỗi riêng |
+| --- | --- |
+| 400 | `error.idempotency_key.is_missing`, `error.idempotency_key.is_invalid`; `error.invalid_param.is_invalid` kèm `errors: [{field, code}]`: `displayName` với `error.invalid_param.length_out_of_range` (rỗng sau khi cắt, hoặc quá 40) hoặc `error.invalid_param.invalid_format` (ký tự điều khiển, xuống dòng); `phone` với `error.invalid_param.invalid_format`; `avatarCode` với `error.invalid_param.is_invalid` (ngoài danh sách); `birthDate` với `error.invalid_param.invalid_format` (không phải `yyyy-MM-dd` hợp lệ) hoặc `error.invalid_param.out_of_range` (trước `1900-01-01` hoặc sau hôm nay); không kèm `errors` khi không có field nào mang giá trị; `error.invalid_request.malformed` (không phải JSON, hoặc `reversalMode` không phải `OFF`, `BLOCKED`, `OPPOSITE`) |
+| 403 | `error.auth.forbidden` (tài khoản không `ACTIVE`) |
+| 415 | `error.http.unsupported_media_type` |
+| 422 | `error.profile.reversal_mode_unsupported` (`reversalMode` là `OPPOSITE`) |
+
+### 30. GET `/users/me/stats`
+
+Thống kê của người gọi, tính lại từ dữ liệu ở mỗi lần gọi, không cache. Chỉ đọc, không `Idempotency-Key`. Mọi truy vấn kèm `user_id`.
+
+Thành công `200`: `{readingCount: long, streakDays: integer, followupCount: long, memberDays: long, topics: [{topic: string, percent: integer}], topCards: [{cardCode: string, count: long}]}`.
+
+- `readingCount`: như endpoint 28.
+- `streakDays`: số ngày liên tiếp có bài `DAILY` theo `draw_date` (ngày giờ Việt Nam). Hôm nay đã bốc thì đếm lùi từ hôm nay; chưa bốc thì đếm lùi từ hôm qua; hôm qua cũng không có thì `0`. Mốc "hôm nay" là `Asia/Ho_Chi_Minh`, cắt 00:00.
+- `followupCount`: tổng `followup_count` trên reading của người gọi (hiện là `0`).
+- `memberDays`: số ngày giữa ngày (giờ Việt Nam) tạo tài khoản và hôm nay; ngày đăng ký là `0`.
+- `topics`: chỉ tính bài `SPREAD` (daily luôn `GENERAL` nên bị loại), mọi trạng thái. Tối đa 3 topic nhiều nhất (`count` giảm dần rồi tên tăng dần), phần còn lại gộp thành `"OTHER"` (đặt cuối, chỉ có khi có trên 3 topic khác nhau). `percent` là số nguyên, tổng đúng 100 (phần dư lớn nhất, đồng hạng phần dư thì phần tử đứng trước thắng). Không có bài trải: `[]`. Client phải chịu được `topic = "OTHER"` (không thuộc `MeaningTopic`).
+- `topCards`: tối đa 3 lá được bốc nhiều nhất trên mọi reading (daily và trải, không phân biệt xuôi hay ngược), `count` giảm dần rồi `card.id` tăng dần; `cardCode` là mã lá thật (ví dụ `THE_FOOL`). Không có dữ liệu: `[]`.
+
+| HTTP | Mã lỗi riêng |
+| --- | --- |
+| 403 | `error.auth.forbidden` (tài khoản không `ACTIVE`) |
+
+### 31. GET `/users/me/avatars`
+
+Danh sách mã avatar hợp lệ và mã đang chọn của người gọi, để client dựng màn chọn avatar. `userId` lấy từ token. Chỉ đọc, không `Idempotency-Key`, không cache. Một câu `SELECT avatar_code FROM app_user WHERE id = :userId AND status = 'ACTIVE'`. Không trả URL ảnh: client tự dựng ảnh từ mã.
+
+Thành công `200`: `{avatarCodes: string[], selectedCode: string|null}`.
+
+- `avatarCodes`: đúng danh sách cấu hình `t3tarot.identity.profile.avatar-codes` (mặc định tạm `AVATAR_01` đến `AVATAR_12`), giữ nguyên thứ tự cấu hình, bỏ mã trùng. Mọi mã trong danh sách đều được `PATCH /users/me` (endpoint 29) chấp nhận.
+- `selectedCode`: `avatar_code` đang lưu của người gọi; `null` khi chưa chọn hoặc đã xoá. Có thể không còn nằm trong `avatarCodes` nếu quản trị đổi danh sách sau khi người dùng đã chọn.
+
+| HTTP | Mã lỗi riêng |
+| --- | --- |
+| 403 | `error.auth.forbidden` (tài khoản không `ACTIVE`) |
+
 ### Trang HTML xác minh email (không tính vào thống kê)
 
 `GET /auth/email/verify-page?token=...` và `POST /auth/email/verify-page` (form `application/x-www-form-urlencoded`, field `token`). Đây là trang HTML phía server mà link trong mail xác minh trỏ tới; ẩn khỏi Swagger (`@Hidden`), công khai (có trong `t3tarot.security.public-paths`), không áp CORS (`t3tarot.security.cors.excluded-paths`). `GET` chỉ hiển thị nút xác nhận (token sai định dạng hoặc thiếu thì hiển thị trang kết quả `400`); `POST` mới xác minh và trả trang kết quả `200` (`VERIFIED`, `ALREADY_VERIFIED`) hoặc `400` (`LINK_USED`, `LINK_EXPIRED`, `LINK_INVALID`). Trả header `Content-Security-Policy` và `Referrer-Policy: no-referrer`. Trang có liên kết về đăng nhập, gửi lại mail và trang chủ của website (`APP_WEB_BASE_URL` cùng `APP_WEB_LOGIN_PATH`, `APP_WEB_RESEND_PATH`, `APP_WEB_HOME_PATH`); link trong mail dựng từ `APP_PUBLIC_BASE_URL`. Không có file Bruno hay curl.
 
 ## Quy tắc cập nhật file này
 
-- Thêm endpoint: thêm một dòng vào "Bảng tổng hợp" (số thứ tự kế tiếp là 28, tăng dần, không đánh lại số cũ, cột Curl trỏ tới file happy case trong `curl/<module>/` ở gốc repo; file `.bru` cùng số ở `bruno/<module>/`), sửa "Thống kê", thêm mục "Chi tiết" cùng số, sửa "Tổng" và ngày cập nhật ở đầu file.
+- Thêm endpoint: thêm một dòng vào "Bảng tổng hợp" (số thứ tự kế tiếp là 32, tăng dần, không đánh lại số cũ, cột Curl trỏ tới file happy case trong `curl/<module>/` ở gốc repo; file `.bru` cùng số ở `bruno/<module>/`), sửa "Thống kê", thêm mục "Chi tiết" cùng số, sửa "Tổng" và ngày cập nhật ở đầu file.
 - Sửa endpoint: sửa đè dòng và mục chi tiết cho đúng hành vi hiện hành; không ghi lịch sử (git giữ lịch sử, changelog ghi lý do).
 - Bỏ endpoint (chỉ khi không còn client nào dùng): đổi cột "Trạng thái" thành "Đã gỡ" kèm ngày, giữ số thứ tự; đánh dấu field cũ là "deprecated" khi field chỉ bị thay thế.
 - Chỉ ghi điều có trong code; không ghi token, khoá, dữ liệu người dùng thật, nội dung câu hỏi hay luận giải. Ví dụ dùng dữ liệu giả.

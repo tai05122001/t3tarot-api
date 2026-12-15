@@ -1,5 +1,7 @@
 package vn.t3tarot.api.identity.session.service;
 
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +18,7 @@ class Logout {
     private final OpaqueTokens opaqueTokens;
     private final AuthSessionHotPathRepository sessions;
 
-    void execute(String refreshToken) {
-        sessions.revokeByHash(opaqueTokens.hash(refreshToken), clock.instant());
+    List<UUID> execute(String refreshToken) {
+        return sessions.revokeByHash(opaqueTokens.hash(refreshToken), clock.instant());
     }
 }

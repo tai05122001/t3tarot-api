@@ -17,10 +17,11 @@ class RevokeSession {
     private final VietnamClock clock;
     private final AuthSessionHotPathRepository sessions;
 
-    void execute(UUID userId, UUID sessionId) {
+    boolean execute(UUID userId, UUID sessionId) {
         boolean isRevoked = sessions.revokeOfUser(userId, sessionId, clock.instant());
         if (!isRevoked && !sessions.existsOfUser(userId, sessionId)) {
             throw new ApiException(CommonErrorCode.NOT_FOUND);
         }
+        return isRevoked;
     }
 }

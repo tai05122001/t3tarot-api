@@ -70,6 +70,8 @@ t3tarot:
       audience: ${JWT_AUDIENCE}
       public-key: ${JWT_PUBLIC_KEY:}
       public-key-location: ${JWT_PUBLIC_KEY_LOCATION:}
+    access-token-revocation:
+      enabled: ${JWT_ACCESS_TOKEN_REVOCATION_ENABLED:true}
     swagger-public: ${SWAGGER_ENABLED:false}
     public-paths:
       - /auth/register
@@ -123,6 +125,20 @@ t3tarot:
         acquire-timeout: ${LOGIN_HASH_ACQUIRE_TIMEOUT:1s}
     google:
       client-ids: ${GOOGLE_CLIENT_IDS:}
+    profile:
+      avatar-codes: ${PROFILE_AVATAR_CODES:AVATAR_01,AVATAR_02,AVATAR_03,AVATAR_04,AVATAR_05,AVATAR_06,AVATAR_07,AVATAR_08,AVATAR_09,AVATAR_10,AVATAR_11,AVATAR_12}
+  storage:
+    enabled: ${STORAGE_ENABLED:false}
+    endpoint: ${STORAGE_ENDPOINT:}
+    region: ${STORAGE_REGION:}
+    bucket: ${STORAGE_BUCKET:}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    path-style-access: ${STORAGE_PATH_STYLE:false}
+    connect-timeout: ${STORAGE_CONNECT_TIMEOUT:3s}
+    read-timeout: ${STORAGE_READ_TIMEOUT:10s}
+    presign-ttl: ${STORAGE_PRESIGN_TTL:5m}
+    max-object-bytes: ${STORAGE_MAX_OBJECT_BYTES:2097152}
   kb-import:
     enabled: ${KB_IMPORT_ENABLED:false}
     directory: ${KB_IMPORT_DIRECTORY:docs/card-kb/drafts}

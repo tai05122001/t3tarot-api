@@ -13,9 +13,12 @@ import vn.t3tarot.api.credit.CreditChargeOutcome;
 import vn.t3tarot.api.credit.CreditChargeResult;
 import vn.t3tarot.api.credit.CreditRefundOutcome;
 import vn.t3tarot.api.credit.CreditRefundResult;
+import vn.t3tarot.api.credit.CreditRewardOutcome;
+import vn.t3tarot.api.credit.CreditRewardResult;
 import vn.t3tarot.api.credit.CreditTestProperties;
 import vn.t3tarot.api.credit.PriceQuote;
 import vn.t3tarot.api.credit.PricedSpread;
+import vn.t3tarot.api.credit.RewardCap;
 import vn.t3tarot.api.credit.shared.policy.PricingPolicy;
 import vn.t3tarot.api.credit.wallet.dto.response.WalletResponse;
 
@@ -24,11 +27,13 @@ class WalletFacadeTest {
     private final ViewWallet viewWallet = mock(ViewWallet.class);
     private final ChargeCredit chargeCredit = mock(ChargeCredit.class);
     private final RefundCredit refundCredit = mock(RefundCredit.class);
+    private final RewardCredit rewardCredit = mock(RewardCredit.class);
     private final RecordUserActivity recordUserActivity = mock(RecordUserActivity.class);
     private final WalletFacade facade = new WalletFacade(
             viewWallet,
             chargeCredit,
             refundCredit,
+            rewardCredit,
             recordUserActivity,
             new PricingPolicy(CreditTestProperties.defaults()));
 
@@ -54,6 +59,15 @@ class WalletFacadeTest {
         when(refundCredit.execute(USER_A, READING_OF_USER_A, KEY)).thenReturn(refunded);
 
         assertThat(facade.refund(USER_A, READING_OF_USER_A, KEY)).isSameAs(refunded);
+    }
+
+    @Test
+    void returnsTheRewardResultTheUseCaseProduced() {
+        RewardCap cap = RewardCap.none();
+        CreditRewardResult rewarded = new CreditRewardResult(CreditRewardOutcome.REWARDED, 2, 52, false);
+        when(rewardCredit.execute(USER_A, 2, "daily:flip:2026-12-10", KEY, cap)).thenReturn(rewarded);
+
+        assertThat(facade.reward(USER_A, 2, "daily:flip:2026-12-10", KEY, cap)).isSameAs(rewarded);
     }
 
     @Test

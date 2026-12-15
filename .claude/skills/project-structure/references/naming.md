@@ -19,10 +19,12 @@ Mục tiêu: nhìn tên là biết file thuộc module nào, làm vai trò gì; 
 | Trải 1, 3, 5 hoặc 7 lá (trả token) | `kind = SPREAD`, `SpreadType` (`ONE_CARD`, `THREE_CARD`, `FIVE_CARD`, `SEVEN_CARD`) | `kind = 'SPREAD'`, `spread_type` | `POST /readings` | `flow="spread"` |
 | Câu hỏi tiếp | `Followup` | `followup` | `/readings/{readingId}/followups` | `followup_*`, `followupId` |
 | Token (đơn vị trả phí của người dùng; mã nội bộ `credit`, không lẫn với token của LLM) | `credit`, `CreditApi`, `PricingPolicy` | `credit_wallet`, `credit_ledger`, `user_daily_activity` | `/credits/wallet`, `/credits/ledger` | `credit_*` |
-| Ví, sổ cái | `Wallet`, `Ledger` | `credit_wallet`, `credit_ledger` (`entry_type`: `GRANT`, `DEBIT`, `REFUND`, `EXPIRE`, `TOPUP`, `ADJUST`) | `/credits/wallet`, `/credits/ledger` | |
+| Ví, sổ cái | `Wallet`, `Ledger` | `credit_wallet`, `credit_ledger` (`entry_type`: `GRANT`, `DEBIT`, `REFUND`, `EXPIRE`, `TOPUP`, `ADJUST`, `REWARD`), `reward_tally` | `/credits/wallet`, `/credits/ledger` | |
 | Số câu hỏi trả trước, giá snapshot | `questionLimit`, `creditCost`, `priceVersion` | `question_limit`, `credit_cost`, `price_version` | `questionLimit`, `creditCost` | |
 | Duyệt Card KB của ADMIN | `kbadmin` (feature của module `content`) | `card_meaning.status`, `content_version.status` | `/admin/content/versions/...` | |
 | Cấu hình LLM provider | `providerconfig` (feature của module `interpretation`) | `llm_provider_config` | `/admin/llm-providers` | |
+| Hồ sơ người dùng | `profile` (feature của module `identity`), `ProfileFacade` | `app_user` (`display_name`, `reversal_mode`, `phone_e164`, `avatar_code`, `birth_date`) | `/users/me`, `/users/me/avatars` | |
+| Thống kê người dùng | `stats` (feature của module `reading`), `ReadingApi` | | `/users/me/stats` | |
 | Lá bài, bộ bài | `Card`, `Deck` | `card`, `deck` | `/cards` (đề xuất) | `cardId`, `deckId` |
 | Lá ngược | `isReversed` | `is_reversed` | `isReversed` | |
 | Chế độ lá ngược | `ReversalMode` | `reversal_mode` | `reversalMode` | |

@@ -9,8 +9,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec;
 import org.springframework.stereotype.Repository;
+import vn.t3tarot.api.credit.RewardCap;
 import vn.t3tarot.api.credit.wallet.entity.SettlementRules;
 import vn.t3tarot.api.credit.wallet.entity.WalletOperation;
+import vn.t3tarot.api.credit.wallet.entity.WalletReward;
 import vn.t3tarot.api.credit.wallet.enumeration.WalletOperationStatus;
 
 @Repository
@@ -91,7 +93,7 @@ public class CreditWalletHotPathRepository {
                        CAST(0 AS bigint) AS op_free_delta, CAST(0 AS bigint) AS op_paid_delta,
                        FALSE AS has_op, CAST(NULL AS varchar) AS op_type, CAST(NULL AS uuid) AS op_reading_id,
                        CAST(NULL AS uuid) AS op_key, CAST(NULL AS varchar) AS op_price_version,
-                       'SETTLED' AS op_status
+                       CAST(NULL AS varchar) AS op_source_ref, 'SETTLED' AS op_status
                 FROM settled s
             ),
             """;
@@ -127,6 +129,7 @@ public class CreditWalletHotPathRepository {
                        d.is_debited AS has_op, 'DEBIT' AS op_type,
                        CAST(:readingId AS uuid) AS op_reading_id, CAST(:idempotencyKey AS uuid) AS op_key,
                        CAST(:priceVersion AS varchar) AS op_price_version,
+                       CAST(NULL AS varchar) AS op_source_ref,
                        CASE WHEN d.is_seen THEN 'ALREADY_CHARGED'
                             WHEN d.is_debited THEN 'CHARGED'
                             ELSE 'INSUFFICIENT_BALANCE' END AS op_status
@@ -165,6 +168,7 @@ public class CreditWalletHotPathRepository {
                        (p.has_debit AND NOT p.is_seen) AS has_op, 'REFUND' AS op_type,
                        CAST(:readingId AS uuid) AS op_reading_id, CAST(:idempotencyKey AS uuid) AS op_key,
                        p.debit_price_version AS op_price_version,
+                       CAST(NULL AS varchar) AS op_source_ref,
                        CASE WHEN NOT p.has_debit THEN 'NOT_CHARGED'
                             WHEN p.is_seen THEN 'ALREADY_REFUNDED'
                             ELSE 'REFUNDED' END AS op_status
@@ -172,7 +176,79 @@ public class CreditWalletHotPathRepository {
             ),
             """;
 
-    private static final String WRITE_AND_RETURN = """
+    private static final String REWARD_PLAN = """
+            reward_by_key AS (
+                SELECT l.source_ref, l.amount, l.balance_after
+                FROM credit_ledger l
+                WHERE l.user_id = :userId AND l.entry_type = 'REWARD'
+                  AND l.idempotency_key = :idempotencyKey
+            ),
+            reward_by_source AS (
+                SELECT EXISTS (SELECT 1 FROM credit_ledger l
+                               WHERE l.user_id = :userId AND l.entry_type = 'REWARD'
+                                 AND l.source_ref = :sourceRef) AS is_seen
+            ),
+            priced AS (
+                SELECT s.user_id, s.old_cycle_no, s.cycle_no, s.cycle_start, s.is_rolled,
+                       s.expired_amount, s.granted_amount,
+                       s.free_balance - s.expired_amount + s.granted_amount AS settled_free,
+                       s.paid_balance,
+                       (k.amount IS NOT NULL) AS key_seen,
+                       COALESCE(k.source_ref = CAST(:sourceRef AS varchar), FALSE) AS key_same_source,
+                       x.is_seen AS source_seen,
+                       (k.amount IS NULL AND NOT x.is_seen) AS is_new,
+                       COALESCE(k.amount, 0) AS prior_amount,
+                       COALESCE(k.balance_after, 0) AS prior_balance
+                FROM settled s
+                CROSS JOIN reward_by_source x
+                LEFT JOIN reward_by_key k ON TRUE
+            ),
+            cap_applied AS (
+                INSERT INTO reward_tally (user_id, tally_date, earned_tokens)
+                SELECT p.user_id, CAST(:capDate AS date), CAST(:amount AS bigint)
+                FROM priced p
+                WHERE p.is_new AND CAST(:capEnabled AS boolean)
+                  AND CAST(:amount AS bigint) <= CAST(:capLimit AS bigint)
+                ON CONFLICT (user_id, tally_date) DO UPDATE
+                    SET earned_tokens = reward_tally.earned_tokens + CAST(:amount AS bigint)
+                    WHERE reward_tally.earned_tokens + CAST(:amount AS bigint) <= CAST(:capLimit AS bigint)
+                RETURNING earned_tokens
+            ),
+            cap_result AS (
+                SELECT (NOT CAST(:capEnabled AS boolean) OR EXISTS (SELECT 1 FROM cap_applied)) AS is_within
+            ),
+            decided AS (
+                SELECT p.user_id, p.old_cycle_no, p.cycle_no, p.cycle_start, p.is_rolled,
+                       p.expired_amount, p.granted_amount, p.settled_free, p.paid_balance,
+                       p.key_seen, p.key_same_source, p.source_seen, p.prior_amount, p.prior_balance,
+                       (p.is_new AND c.is_within) AS is_rewarded
+                FROM priced p
+                CROSS JOIN cap_result c
+            ),
+            plan AS (
+                SELECT d.user_id, d.old_cycle_no, d.cycle_no, d.cycle_start, d.is_rolled,
+                       d.expired_amount, d.granted_amount, d.settled_free, d.paid_balance,
+                       CASE WHEN d.is_rewarded THEN CAST(:amount AS bigint) ELSE 0 END AS op_free_delta,
+                       CAST(0 AS bigint) AS op_paid_delta,
+                       d.is_rewarded AS has_op, 'REWARD' AS op_type, CAST(NULL AS uuid) AS op_reading_id,
+                       CAST(:idempotencyKey AS uuid) AS op_key, CAST(NULL AS varchar) AS op_price_version,
+                       CAST(:sourceRef AS varchar) AS op_source_ref,
+                       CASE WHEN d.key_seen AND d.key_same_source THEN 'ALREADY_REWARDED'
+                            WHEN d.key_seen THEN 'IDEMPOTENCY_KEY_REUSED'
+                            WHEN d.source_seen THEN 'ALREADY_CLAIMED'
+                            WHEN NOT d.is_rewarded THEN 'CAP_REACHED'
+                            ELSE 'REWARDED' END AS op_status,
+                       CASE WHEN d.is_rewarded THEN CAST(:amount AS bigint)
+                            WHEN d.key_seen AND d.key_same_source THEN d.prior_amount
+                            ELSE 0 END AS rewarded_amount,
+                       CASE WHEN d.is_rewarded THEN d.settled_free + CAST(:amount AS bigint) + d.paid_balance
+                            WHEN d.key_seen AND d.key_same_source THEN d.prior_balance
+                            ELSE d.settled_free + d.paid_balance END AS balance_after
+                FROM decided d
+            ),
+            """;
+
+    private static final String WRITE_CTES = """
             upd AS (
                 UPDATE credit_wallet w
                 SET free_balance = p.settled_free + p.op_free_delta,
@@ -189,44 +265,60 @@ public class CreditWalletHotPathRepository {
                 SELECT 1 AS seq, 'EXPIRE' AS entry_type, -p.expired_amount AS free_delta,
                        CAST(0 AS bigint) AS paid_delta, p.paid_balance AS balance_after,
                        p.old_cycle_no AS cycle_no, CAST(NULL AS uuid) AS reading_id,
-                       CAST(NULL AS uuid) AS idempotency_key, CAST(NULL AS varchar) AS price_version
+                       CAST(NULL AS uuid) AS idempotency_key, CAST(NULL AS varchar) AS price_version,
+                       CAST(NULL AS varchar) AS source_ref
                 FROM plan p
                 WHERE p.expired_amount > 0
                 UNION ALL
                 SELECT 2, 'GRANT', p.granted_amount, CAST(0 AS bigint), p.paid_balance + p.granted_amount,
-                       p.cycle_no, CAST(NULL AS uuid), CAST(NULL AS uuid), CAST(NULL AS varchar)
+                       p.cycle_no, CAST(NULL AS uuid), CAST(NULL AS uuid), CAST(NULL AS varchar),
+                       CAST(NULL AS varchar)
                 FROM plan p
                 WHERE p.granted_amount > 0
                 UNION ALL
                 SELECT 3, p.op_type, p.op_free_delta, p.op_paid_delta,
                        p.settled_free + p.op_free_delta + p.paid_balance + p.op_paid_delta,
-                       p.cycle_no, p.op_reading_id, p.op_key, p.op_price_version
+                       p.cycle_no, p.op_reading_id, p.op_key, p.op_price_version, p.op_source_ref
                 FROM plan p
                 WHERE p.has_op
             ),
             written AS (
                 INSERT INTO credit_ledger (user_id, entry_type, amount, free_delta, paid_delta, balance_after,
-                                           cycle_no, reading_id, idempotency_key, price_version, occurred_at)
+                                           cycle_no, reading_id, idempotency_key, price_version, source_ref,
+                                           occurred_at)
                 SELECT CAST(:userId AS uuid), e.entry_type, e.free_delta + e.paid_delta, e.free_delta,
                        e.paid_delta, e.balance_after, e.cycle_no, e.reading_id, e.idempotency_key,
-                       e.price_version, CAST(:now AS timestamptz)
+                       e.price_version, e.source_ref, CAST(:now AS timestamptz)
                 FROM entries e
                 ORDER BY e.seq
                 RETURNING id
             )
+            """;
+
+    private static final String RETURN_BALANCES = """
             SELECT p.op_status, p.settled_free + p.op_free_delta AS free_balance,
                    p.paid_balance + p.op_paid_delta AS paid_balance, p.cycle_no, p.cycle_start
             FROM plan p
             """;
 
+    private static final String RETURN_REWARD = """
+            SELECT p.op_status, p.rewarded_amount, p.balance_after
+            FROM plan p
+            """;
+
+    private static final String LOCK_WALLET = "SELECT 1 FROM credit_wallet WHERE user_id = :userId FOR UPDATE";
+
     private static final String SETTLE = "WITH "
-            + SETTLEMENT_CTES.formatted(ACTIVE_USER_ONLY) + SETTLE_PLAN + WRITE_AND_RETURN;
+            + SETTLEMENT_CTES.formatted(ACTIVE_USER_ONLY) + SETTLE_PLAN + WRITE_CTES + RETURN_BALANCES;
 
     private static final String CHARGE = "WITH "
-            + SETTLEMENT_CTES.formatted(ACTIVE_USER_ONLY) + CHARGE_PLAN + WRITE_AND_RETURN;
+            + SETTLEMENT_CTES.formatted(ACTIVE_USER_ONLY) + CHARGE_PLAN + WRITE_CTES + RETURN_BALANCES;
 
     private static final String REFUND = "WITH "
-            + SETTLEMENT_CTES.formatted(ANY_USER) + REFUND_PLAN + WRITE_AND_RETURN;
+            + SETTLEMENT_CTES.formatted(ANY_USER) + REFUND_PLAN + WRITE_CTES + RETURN_BALANCES;
+
+    private static final String REWARD = "WITH "
+            + SETTLEMENT_CTES.formatted(ACTIVE_USER_ONLY) + REWARD_PLAN + WRITE_CTES + RETURN_REWARD;
 
     private final JdbcClient jdbcClient;
 
@@ -259,6 +351,39 @@ public class CreditWalletHotPathRepository {
                 .param("idempotencyKey", idempotencyKey)
                 .param("readingId", readingId);
         return run(statement);
+    }
+
+    public Optional<WalletReward> reward(
+            UUID userId,
+            long amount,
+            String sourceRef,
+            UUID idempotencyKey,
+            RewardCap cap,
+            SettlementRules rules) {
+        if (!lockWallet(userId)) {
+            return Optional.empty();
+        }
+        StatementSpec statement = bind(jdbcClient.sql(REWARD), userId, rules)
+                .param("amount", amount)
+                .param("sourceRef", sourceRef)
+                .param("idempotencyKey", idempotencyKey)
+                .param("capEnabled", cap.applies())
+                .param("capLimit", cap.limit())
+                .param("capDate", cap.applies() ? cap.date() : rules.today());
+        return statement
+                .query((rs, rowNum) -> new WalletReward(
+                        WalletOperationStatus.valueOf(rs.getString("op_status")),
+                        rs.getLong("rewarded_amount"),
+                        rs.getLong("balance_after")))
+                .optional();
+    }
+
+    private boolean lockWallet(UUID userId) {
+        return jdbcClient.sql(LOCK_WALLET)
+                .param("userId", userId)
+                .query(Integer.class)
+                .optional()
+                .isPresent();
     }
 
     private static StatementSpec bind(StatementSpec statement, UUID userId, SettlementRules rules) {

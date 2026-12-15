@@ -6,5 +6,6 @@ public enum LedgerEntryType {
     REFUND,
     EXPIRE,
     TOPUP,
-    ADJUST
+    ADJUST,
+    REWARD
 }

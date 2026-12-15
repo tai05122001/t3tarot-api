@@ -8,8 +8,10 @@ import vn.t3tarot.api.common.idempotency.IdempotencyKey;
 import vn.t3tarot.api.credit.CreditApi;
 import vn.t3tarot.api.credit.CreditChargeResult;
 import vn.t3tarot.api.credit.CreditRefundResult;
+import vn.t3tarot.api.credit.CreditRewardResult;
 import vn.t3tarot.api.credit.PriceQuote;
 import vn.t3tarot.api.credit.PricedSpread;
+import vn.t3tarot.api.credit.RewardCap;
 import vn.t3tarot.api.credit.shared.policy.PricingPolicy;
 import vn.t3tarot.api.credit.wallet.dto.response.WalletResponse;
 
@@ -21,6 +23,7 @@ public class WalletFacade implements CreditApi {
     private final ViewWallet viewWallet;
     private final ChargeCredit chargeCredit;
     private final RefundCredit refundCredit;
+    private final RewardCredit rewardCredit;
     private final RecordUserActivity recordUserActivity;
     private final PricingPolicy pricingPolicy;
 
@@ -45,6 +48,14 @@ public class WalletFacade implements CreditApi {
     public CreditRefundResult refund(UUID userId, UUID readingId, IdempotencyKey chargeKey) {
         CreditRefundResult result = refundCredit.execute(userId, readingId, chargeKey);
         log.info("credit.refund userId={} readingId={} outcome={}", userId, readingId, result.outcome());
+        return result;
+    }
+
+    @Override
+    public CreditRewardResult reward(
+            UUID userId, long amount, String sourceRef, IdempotencyKey idempotencyKey, RewardCap cap) {
+        CreditRewardResult result = rewardCredit.execute(userId, amount, sourceRef, idempotencyKey, cap);
+        log.info("credit.reward userId={} outcome={} replayed={}", userId, result.outcome(), result.replayed());
         return result;
     }
 

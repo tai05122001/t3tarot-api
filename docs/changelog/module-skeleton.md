@@ -10,7 +10,7 @@ Tách code thành 9 module Spring Modulith (`identity`, `content`, `reading`, `c
 
 - Mỗi module có `package-info.java` với `@ApplicationModule(allowedDependencies = {...})`.
 - Mỗi module chỉ có package gốc và `package-info.java` (khai báo `@ApplicationModule` và các phụ thuộc cho phép); thư mục feature được tạo khi module có tính năng đầu tiên, theo `.claude/skills/project-structure/references/structure.md`. Module `identity` đã có feature (xem `identity-authentication`).
-- Phụ thuộc cho phép: `safety` → `audit`, `common`; `content` → `audit`, `common` (`kbadmin` ghi audit); `identity` → `audit`, `credit`, `common` (đăng nhập ghi hoạt động theo ngày qua `CreditApi`); `credit` → `common`; `reading` → `content`, `audit`, `credit`, `common`; `interpretation`, `followup` → `reading`, `content`, `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`.
+- Phụ thuộc cho phép: `safety` → `audit`, `common`; `content` → `audit`, `common` (`kbadmin` ghi audit); `identity` → `audit`, `credit`, `reading`, `common` (đăng nhập ghi hoạt động theo ngày qua `CreditApi`; hồ sơ đếm reading qua `ReadingApi`); `credit` → `common`; `reading` → `content`, `audit`, `credit`, `common`; `interpretation`, `followup` → `reading`, `content`, `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`.
 - `<Module>Api` ở package gốc: `content` có `ContentApi`, `audit` có `AuditApi`, `credit` có `CreditApi` (xem `card-kb`, `daily-card`, `credit-wallet`); các module còn lại chưa có.
 
 ## Vì sao

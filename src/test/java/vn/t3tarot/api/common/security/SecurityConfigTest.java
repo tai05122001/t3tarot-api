@@ -2,6 +2,7 @@ package vn.t3tarot.api.common.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
+import static org.mockito.Mockito.mock;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
@@ -17,6 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,9 +39,11 @@ import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import vn.t3tarot.api.common.error.GlobalExceptionHandler;
 import vn.t3tarot.api.common.security.TestJwtFactory.Claims;
 import vn.t3tarot.api.common.security.jwt.AccessTokenAuthenticationConverter;
+import vn.t3tarot.api.common.security.jwt.AccessTokenRevocationStore;
+import vn.t3tarot.api.common.security.jwt.AccessTokenRevocationValidator;
 import vn.t3tarot.api.common.security.jwt.JwtDecoderConfig;
 
-@SpringJUnitWebConfig(SecurityConfigTest.TestApplication.class)
+@SpringJUnitWebConfig({SecurityConfigTest.TestApplication.class, SecurityConfigTest.RevocationStub.class})
 @TestPropertySource(
         properties = {
             "t3tarot.security.jwt.issuer=" + TestJwtFactory.ISSUER,
@@ -356,6 +361,15 @@ class SecurityConfigTest {
         StubController.class
     })
     static class TestApplication {
+    }
+
+    @TestConfiguration(proxyBeanMethods = false)
+    static class RevocationStub {
+
+        @Bean
+        AccessTokenRevocationValidator accessTokenRevocationValidator() {
+            return new AccessTokenRevocationValidator(mock(AccessTokenRevocationStore.class));
+        }
     }
 
     @RestController

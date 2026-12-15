@@ -16,6 +16,7 @@ class ViolationCodesTest {
             "NotEmpty, error.invalid_param.is_missing",
             "Size, error.invalid_param.length_out_of_range",
             "Length, error.invalid_param.length_out_of_range",
+            "CodePointLength, error.invalid_param.length_out_of_range",
             "Min, error.invalid_param.out_of_range",
             "Max, error.invalid_param.out_of_range",
             "DecimalMin, error.invalid_param.out_of_range",

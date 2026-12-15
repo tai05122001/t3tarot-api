@@ -60,7 +60,7 @@ Cột lấy trực tiếp từ DDL. Mở từng bảng để xem ràng buộc, i
 
 ### Tài khoản · F8
 
-`app_user`Hồ sơ người dùng, 2 cài đặt nghiệp vụ (chế độ lá ngược, số ngày giữ câu hỏi) và vai trò.
+`app_user`Hồ sơ người dùng, 2 cài đặt nghiệp vụ (chế độ lá ngược, số ngày giữ câu hỏi), vai trò và 3 thông tin hồ sơ tuỳ chọn (số điện thoại liên hệ, avatar, ngày sinh).
 
 | Cột | Kiểu | Ràng buộc / mặc định |
 | --- | --- | --- |
@@ -73,9 +73,13 @@ Cột lấy trực tiếp từ DDL. Mở từng bảng để xem ràng buộc, i
 | `updated_at` | `timestamptz` | NOT NULL DEFAULT now() |
 | `deleted_at` | `timestamptz` |  |
 | `role` | `varchar(16)` | NOT NULL DEFAULT 'USER' CHECK (role IN ('USER', 'ADMIN')) |
+| `phone_e164` | `varchar(16)` | CONSTRAINT ck_app_user_phone_e164 CHECK (phone_e164 ~ '^\+[1-9][0-9]{7,14}$') |
+| `avatar_code` | `varchar(32)` |  |
+| `birth_date` | `date` | CONSTRAINT ck_app_user_birth_date CHECK (birth_date >= DATE '1900-01-01') |
 
 Vì sao thiết kế vậy
 
+- phone_e164, avatar_code, birth_date (15/12/2026, migration `V14`): cả ba nullable, không default, thêm cột thuần metadata nên không khoá bảng lâu. `phone_e164` chỉ là thông tin liên hệ, chưa xác minh và không UNIQUE (khác `user_identity.phone_e164` của đăng nhập SMS). `avatar_code` không có CHECK: bộ mã hợp lệ nằm ở cấu hình (`t3tarot.identity.profile.avatar-codes`) để đổi không cần migration. Cung hoàng đạo suy ra khi đọc từ `birth_date`, không có cột riêng để khỏi lệch hai nguồn. `phone_e164` và `birth_date` là dữ liệu cá nhân, phải nằm trong phạm vi xoá của luồng xoá tài khoản.
 - reversal_mode mặc định BLOCKED (D13). Giữ sẵn OPPOSITE trong CHECK, API từ chối ở MVP.
 - question_retention_days CHECK 7..30 ở DB + validate ở API (spec: không tin client).
 - Đổi 2 cài đặt này chỉ ảnh hưởng reading mới, vì reading đã snapshot.
@@ -843,6 +847,7 @@ FROM due WHERE r.id = due.id;
 | `V8` | `llm_provider_config` (seed 3 dòng) |
 | `V9` | `card_image`, `followup`, `followup_content`, `safety_event`, `product_event`; khoá ngoại `llm_call.followup_id` |
 | `V11` | Khoá ngoại `credit_ledger.followup_id` và index |
+| `V14` | `app_user.phone_e164`, `app_user.avatar_code`, `app_user.birth_date` (cột nullable; bảng này chưa liệt kê `V12`, `V13`) |
 
 Đoạn DDL dưới là trạng thái cuối sau các migration (gộp, không phải từng file): nhóm Tài khoản gộp thành một `CREATE TABLE` cho mỗi bảng; `reading` và `reading_card` đã áp thay đổi của `V7`; khoá ngoại của `V11` ghi ngay trong `credit_ledger`.
 
@@ -860,7 +865,12 @@ CREATE TABLE app_user (
     updated_at              timestamptz  NOT NULL DEFAULT now(),
     deleted_at              timestamptz,
     role                    varchar(16)  NOT NULL DEFAULT 'USER'
-                            CHECK (role IN ('USER', 'ADMIN'))
+                            CHECK (role IN ('USER', 'ADMIN')),
+    phone_e164              varchar(16)
+                            CONSTRAINT ck_app_user_phone_e164 CHECK (phone_e164 ~ '^\+[1-9][0-9]{7,14}$'),
+    avatar_code             varchar(32),
+    birth_date              date
+                            CONSTRAINT ck_app_user_birth_date CHECK (birth_date >= DATE '1900-01-01')
 );
 
 CREATE TABLE user_identity (

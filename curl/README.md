@@ -26,6 +26,7 @@ Thứ tự chạy và cách xác minh email ở local: xem mục "Thứ tự ch�
 Thứ tự gọi nhóm mới (cùng thứ tự với Bruno):
 
 - Ví và trải bài: `02-login` (lấy token), `14-credit-wallet`, `16-spread-reading` (`503` cho tới khi có content version `ACTIVE`; mỗi `Idempotency-Key` mới là một reading mới và trừ token), `15-credit-ledger`.
+- Hồ sơ và thống kê: `02-login` (lấy token), `28-profile-view`, `29-profile-update` (gửi cùng request lại an toàn, key không được lưu), `30-user-stats`.
 - Admin (`17` đến `27`): cần token của tài khoản có role `ADMIN`. Chưa có API cấp quyền; cấp bằng SQL rồi đăng nhập lại để token mang claim mới (câu SQL ở mục "Thứ tự chạy (admin)" của README Bruno). Token `USER` nhận `403`. Duyệt KB: `19` (lấy `kbVersionId`), `20`, `22` (lấy `kbMeaningId`), `23`, rồi `24` hoặc `26`, `25` hoặc `27`, kiểm `20` đến khi `isComplete` là `true`, cuối cùng `21`. Cấu hình provider: `17` rồi `18`.
 
 ## Quy tắc khi thêm hoặc sửa

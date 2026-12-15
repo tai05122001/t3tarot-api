@@ -36,11 +36,12 @@ t3tarot-api/
     │   │   ├── security/         SecurityConfig, SecurityProperties, AuthenticatedUser, ProblemDetailSecurityHandler, ManagementPortRequestMatcher
     │   │   │   ├── jwt/          JwtDecoderConfig, RsaPublicKeys, RsaPrivateKeys, PemKeySource, AccessTokenAuthentication, AccessTokenAuthenticationConverter
     │   │   │   └── ratelimit/    RateLimitConfig, RateLimitProperties, RateLimitCounter, RateLimitDecision
+    │   │   ├── storage/          ObjectStorage, ObjectStorageConfig, ObjectStorageProperties, ObjectKey, PresignedUpload, PresignedDownload, StoredObjectInfo (lưu trữ object chuẩn S3)
     │   │   ├── time/             VietnamClock, bean Clock
     │   │   └── web/              RequestIdFilter, PageQuery, PageResponse
     │   └── <module>/             identity, content, credit, reading, interpretation, followup, safety, privacy, audit
     │       ├── <Module>Api.java  chỉ khi module khác cần gọi: interface công khai, record trả ra ngoài, event
-    │       ├── <feature>/        mỗi tính năng một thư mục (identity: register, passwordlogin, sociallogin, session, emailverification; content: catalog, kbadmin, kbimport; credit: wallet, ledger; reading: dailycard, history, spread; interpretation: providerconfig)
+    │       ├── <feature>/        mỗi tính năng một thư mục (identity: register, passwordlogin, sociallogin, session, emailverification, profile; content: catalog, kbadmin, kbimport; credit: wallet, ledger; reading: dailycard, history, spread, stats; interpretation: providerconfig)
     │       │   └── controller/ dto/{request,response}/ service/ repository/ entity/ enumeration/ policy/ client/ config/
     │       └── shared/           thứ từ 2 feature trở lên dùng chung, cùng bộ thư mục vai trò như trên
     ├── main/resources/
@@ -100,7 +101,7 @@ credit/
 └── shared/    config/ enumeration/ policy/                                          (CreditProperties, CreditErrorCode, PricingPolicy)
 ```
 
-Ràng buộc Modulith (`allowedDependencies` trong `package-info.java`, kiểm bằng `ModularityTests`): `identity` → `audit`, `credit`, `common`; `content` → `audit`, `common`; `credit` → `common`; `reading` → `content`, `audit`, `credit`, `common`; `interpretation` → `reading`, `content`, `audit`, `common`; `followup` → `reading`, `content`, `audit`, `common`; `safety` → `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`. Thêm phụ thuộc mới là đổi ranh giới module: dừng và hỏi.
+Ràng buộc Modulith (`allowedDependencies` trong `package-info.java`, kiểm bằng `ModularityTests`): `identity` → `audit`, `credit`, `reading`, `common`; `content` → `audit`, `common`; `credit` → `common`; `reading` → `content`, `audit`, `credit`, `common`; `interpretation` → `reading`, `content`, `audit`, `common`; `followup` → `reading`, `content`, `audit`, `common`; `safety` → `audit`, `common`; `privacy` → `reading`, `followup`, `audit`, `common`; `audit` → `common`. Thêm phụ thuộc mới là đổi ranh giới module: dừng và hỏi.
 
 1. Mọi class thuộc đúng một đường dẫn `<module>/<feature>/<vai-trò>/`. Cấm package theo tầng ngay dưới module (`domain`, `infra`, `usecase`, `web`, `service`, `controller`...), cấm class đặt thẳng trong thư mục feature, và cấm class đặt thẳng trong `dto` (phải vào `dto/request` hoặc `dto/response`). Module chưa có feature thì chỉ có package gốc và `package-info.java`, không giữ thư mục rỗng.
 2. **Feature** là một khả năng mà người dùng gọi tới hoặc một mảng nghiệp vụ độc lập (`passwordlogin`, `sociallogin`, `session`). Tên một từ, chữ thường, số ít, không gạch dưới, đặt theo từ điển thuật ngữ. Mỗi controller thuộc đúng một feature. Thêm feature mới: dừng và hỏi.
@@ -140,6 +141,7 @@ Ràng buộc Modulith (`allowedDependencies` trong `package-info.java`, kiểm b
 | `idempotency` | `IdempotencyKey` | |
 | `random` | Bean `SecureRandom` | |
 | `security` | Cấu hình và thành phần bảo mật | |
+| `storage` | Truy cập object storage chuẩn S3: `ObjectStorage`, `ObjectKey`, URL ký sẵn, cấu hình | Nghiệp vụ dùng ảnh (avatar, ảnh lá bài), đường dẫn khoá theo nghiệp vụ |
 | `time` | `VietnamClock`, bean `Clock` | |
 | `web` | `RequestIdFilter`, `PageQuery`, `PageResponse` | |
 

@@ -45,6 +45,62 @@ class PasswordCredentialHotPathRepositoryTest extends IdentityIntegrationTest {
     }
 
     @Nested
+    class RecordFailure {
+
+        @Test
+        void locksOnFifthConsecutiveFailure() throws Exception {
+            UUID userId = userIdOf(registerVerifiedAccount());
+            Instant now = clock.instant();
+            setState(userId, MAX_FAILED_LOGINS - 1, null);
+
+            credentials.recordFailure(userId, MAX_FAILED_LOGINS, now.plus(LOCKOUT), now);
+
+            assertThat(failedCountOf(userId)).isEqualTo(MAX_FAILED_LOGINS);
+            assertThat(isLockedColumnSet(userId)).isTrue();
+        }
+
+        @Test
+        void restartsCountAtOneWhenLockHasExpired() throws Exception {
+            UUID userId = userIdOf(registerVerifiedAccount());
+            Instant now = clock.instant();
+            setState(userId, MAX_FAILED_LOGINS, now.minusSeconds(1));
+
+            credentials.recordFailure(userId, MAX_FAILED_LOGINS, now.plus(LOCKOUT), now);
+
+            assertThat(failedCountOf(userId)).isEqualTo(1);
+            assertThat(isLockedColumnSet(userId)).isFalse();
+        }
+
+        @Test
+        void locksAgainOnlyAfterFullNewRoundOfFailuresOnceLockHasExpired() throws Exception {
+            UUID userId = userIdOf(registerVerifiedAccount());
+            Instant now = clock.instant();
+            setState(userId, MAX_FAILED_LOGINS, now.minusSeconds(1));
+
+            for (int attempt = 1; attempt < MAX_FAILED_LOGINS; attempt++) {
+                credentials.recordFailure(userId, MAX_FAILED_LOGINS, now.plus(LOCKOUT), now);
+                assertThat(isLockedColumnSet(userId)).as("attempt %d", attempt).isFalse();
+            }
+            credentials.recordFailure(userId, MAX_FAILED_LOGINS, now.plus(LOCKOUT), now);
+
+            assertThat(failedCountOf(userId)).isEqualTo(MAX_FAILED_LOGINS);
+            assertThat(isLockedColumnSet(userId)).isTrue();
+        }
+
+        @Test
+        void locksImmediatelyWhenLimitIsOneAndLockHasExpired() throws Exception {
+            UUID userId = userIdOf(registerVerifiedAccount());
+            Instant now = clock.instant();
+            setState(userId, 1, now.minusSeconds(1));
+
+            credentials.recordFailure(userId, 1, now.plus(LOCKOUT), now);
+
+            assertThat(failedCountOf(userId)).isEqualTo(1);
+            assertThat(isLockedColumnSet(userId)).isTrue();
+        }
+    }
+
+    @Nested
     class RecordSuccess {
 
         @Test

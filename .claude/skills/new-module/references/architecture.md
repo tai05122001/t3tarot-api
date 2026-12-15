@@ -26,7 +26,7 @@ Quy ước cấu trúc (cập nhật theo yêu cầu của chủ dự án: chia 
 
 | Module | Trách nhiệm | Bảng |
 | --- | --- | --- |
-| `identity` | User, đăng nhập, cài đặt (`reversal_mode`, `question_retention_days`), vai trò | `app_user`, `user_identity`, `password_credential`, `auth_session`, `email_verification`, `otp_challenge` (hoãn cùng OTP) |
+| `identity` | User, đăng nhập, cài đặt (`reversal_mode`, `question_retention_days`), vai trò, thông tin hồ sơ (`phone_e164`, `avatar_code`, `birth_date`) | `app_user`, `user_identity`, `password_credential`, `auth_session`, `email_verification`, `otp_challenge` (hoãn cùng OTP) |
 | `content` | Card KB (catalog, duyệt của ADMIN `kbadmin`, nhập bản nháp `kbimport`), deck, ảnh, content version | `card`, `deck`, `card_image`, `content_version`, `card_meaning` |
 | `credit` | Ví token, sổ cái, bảng giá, quyết toán chu kỳ, hoạt động theo ngày | `credit_wallet`, `credit_ledger`, `user_daily_activity` |
 | `reading` | Reading, draw engine, trải bài một bước (`spread`), daily, lịch sử, state machine | `reading`, `reading_card`, `reading_content` |
@@ -37,7 +37,7 @@ Quy ước cấu trúc (cập nhật theo yêu cầu của chủ dự án: chia 
 | `audit` | Nhật ký append-only, product event | `audit_log`, `product_event` |
 | `common` | Util, mã lỗi chung, cấu hình kỹ thuật; không có nghiệp vụ; module `OPEN` | không có |
 
-Hướng phụ thuộc (không được có vòng, khai báo ở `allowedDependencies` trong `package-info.java` của từng module): `interpretation` và `followup` phụ thuộc `reading`; `reading`, `interpretation`, `followup` phụ thuộc `content`; `reading` và `identity` phụ thuộc `credit` (trừ, hoàn token; ghi hoạt động khi đăng nhập); `privacy` phụ thuộc `reading` và `followup`; mọi module có thể ghi `audit` (trừ `credit` chỉ phụ thuộc `common`). `common` không phụ thuộc module nào. `ModularityTests` kiểm bằng `ApplicationModules.verify()`.
+Hướng phụ thuộc (không được có vòng, khai báo ở `allowedDependencies` trong `package-info.java` của từng module): `interpretation` và `followup` phụ thuộc `reading`; `reading`, `interpretation`, `followup` phụ thuộc `content`; `reading` và `identity` phụ thuộc `credit` (trừ, hoàn token; ghi hoạt động khi đăng nhập); `identity` phụ thuộc `reading` (hồ sơ đếm reading qua `ReadingApi`); `privacy` phụ thuộc `reading` và `followup`; mọi module có thể ghi `audit` (trừ `credit` chỉ phụ thuộc `common`). `common` không phụ thuộc module nào. `ModularityTests` kiểm bằng `ApplicationModules.verify()`.
 
 ## State machine của reading (D20)
 

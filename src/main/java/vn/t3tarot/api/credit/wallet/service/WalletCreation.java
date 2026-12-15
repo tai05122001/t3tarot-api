@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import vn.t3tarot.api.credit.wallet.entity.SettlementRules;
-import vn.t3tarot.api.credit.wallet.entity.WalletOperation;
 import vn.t3tarot.api.credit.wallet.repository.CreditWalletHotPathRepository;
 
 @Component
@@ -15,9 +14,8 @@ class WalletCreation {
 
     private final CreditWalletHotPathRepository wallets;
 
-    Optional<WalletOperation> runCreatingIfAbsent(
-            UUID userId, SettlementRules rules, Supplier<Optional<WalletOperation>> operation) {
-        Optional<WalletOperation> result = operation.get();
+    <T> Optional<T> runCreatingIfAbsent(UUID userId, SettlementRules rules, Supplier<Optional<T>> operation) {
+        Optional<T> result = operation.get();
         if (result.isPresent()) {
             return result;
         }
