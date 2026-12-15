@@ -20,12 +20,13 @@ import vn.t3tarot.api.common.security.SecurityProperties;
 public class JwtDecoderConfig {
 
     @Bean
-    JwtDecoder jwtDecoder(SecurityProperties properties) {
+    JwtDecoder jwtDecoder(SecurityProperties properties, AccessTokenRevocationValidator revocationValidator) {
         SecurityProperties.Jwt jwtProperties = properties.jwt();
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(RsaPublicKeys.parse(jwtProperties.publicKeyPem()))
                 .signatureAlgorithm(SignatureAlgorithm.RS256)
                 .build();
-        decoder.setJwtValidator(accessTokenValidator(jwtProperties));
+        decoder.setJwtValidator(
+                new DelegatingOAuth2TokenValidator<>(accessTokenValidator(jwtProperties), revocationValidator));
         return decoder;
     }
 

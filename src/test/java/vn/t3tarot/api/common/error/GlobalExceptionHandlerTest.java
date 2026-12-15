@@ -3,6 +3,7 @@ package vn.t3tarot.api.common.error;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -81,6 +82,21 @@ class GlobalExceptionHandlerTest {
             mockMvc.perform(get("/stub/module-error"))
                     .andExpect(status().is(422))
                     .andExpect(jsonPath("$.code").value("error.stub.limit_reached"));
+        }
+
+        @Test
+        void addsRetryAfterHeaderWhenRateLimited() throws Exception {
+            mockMvc.perform(get("/stub/rate-limited"))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(header().string("Retry-After", "42"))
+                    .andExpect(jsonPath("$.code").value("error.rate_limit.exceeded"))
+                    .andExpect(jsonPath("$.requestId").value(REQUEST_ID))
+                    .andExpect(jsonPath("$.detail").doesNotExist());
+        }
+
+        @Test
+        void omitsRetryAfterHeaderForOtherApiExceptions() throws Exception {
+            mockMvc.perform(get("/stub/conflict")).andExpect(header().doesNotExist("Retry-After"));
         }
 
         @Test
@@ -346,6 +362,11 @@ class GlobalExceptionHandlerTest {
         @GetMapping("/stub/module-error")
         String moduleError() {
             throw new ApiException(StubErrorCode.LIMIT_REACHED);
+        }
+
+        @GetMapping("/stub/rate-limited")
+        String rateLimited() {
+            throw new RateLimitedException(42);
         }
 
         @GetMapping("/stub/upstream-timeout")

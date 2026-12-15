@@ -70,4 +70,5 @@ Bạn là **Principal Site Reliability Engineer**. Bạn giữ hệ thống ở 
 - `software-engineer`: thêm instrument vào code, timeout, retry, fallback.
 - `devops-engineer`: health check, triển khai stack quan sát, rollback.
 - `qa-test-engineer`: load test, test lỗi dependency.
+- `data-engineer`, `data-analyst`: tách chỉ số vận hành (SLI, alert) khỏi chỉ số sản phẩm; chia sẻ metric chi phí dependency tính tiền.
 - `project-manager`: ưu tiên việc độ tin cậy so với tính năng theo error budget.

@@ -44,10 +44,12 @@ public class AuthSessionHotPathRepository {
             UPDATE auth_session SET revoked_at = :now
             WHERE revoked_at IS NULL
               AND (refresh_token_hash = :hash OR previous_refresh_token_hash = :hash)
+            RETURNING id
             """;
 
     private static final String REVOKE_ALL_OF_USER = """
             UPDATE auth_session SET revoked_at = :now WHERE user_id = :userId AND revoked_at IS NULL
+            RETURNING id
             """;
 
     private static final String REVOKE_OF_USER = """
@@ -107,18 +109,20 @@ public class AuthSessionHotPathRepository {
                 .update();
     }
 
-    public int revokeByHash(byte[] hash, Instant now) {
+    public List<UUID> revokeByHash(byte[] hash, Instant now) {
         return jdbcClient.sql(REVOKE_BY_HASH)
                 .param("hash", hash)
                 .param("now", SqlTimestamps.of(now))
-                .update();
+                .query((resultSet, rowNumber) -> resultSet.getObject("id", UUID.class))
+                .list();
     }
 
-    public int revokeAllOfUser(UUID userId, Instant now) {
+    public List<UUID> revokeAllOfUser(UUID userId, Instant now) {
         return jdbcClient.sql(REVOKE_ALL_OF_USER)
                 .param("userId", userId)
                 .param("now", SqlTimestamps.of(now))
-                .update();
+                .query((resultSet, rowNumber) -> resultSet.getObject("id", UUID.class))
+                .list();
     }
 
     public boolean revokeOfUser(UUID userId, UUID sessionId, Instant now) {

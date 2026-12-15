@@ -12,10 +12,13 @@ import vn.t3tarot.api.identity.shared.entity.ClientInfo;
 @RequiredArgsConstructor
 public class PasswordLoginFacade {
 
+    private final LoginThrottle loginThrottle;
+    private final PasswordHashBulkhead bulkhead;
     private final LoginWithPassword loginWithPassword;
 
     public TokenResponse login(LoginRequest request, ClientInfo clientInfo) {
-        TokenResponse response = loginWithPassword.execute(request, clientInfo);
+        loginThrottle.check(request.username(), clientInfo.ipAddress());
+        TokenResponse response = bulkhead.run(() -> loginWithPassword.execute(request, clientInfo));
         log.info("login.password");
         return response;
     }

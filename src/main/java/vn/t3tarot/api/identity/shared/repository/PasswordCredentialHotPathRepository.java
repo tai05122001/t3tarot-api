@@ -30,9 +30,17 @@ public class PasswordCredentialHotPathRepository {
 
     private static final String RECORD_FAILURE = """
             UPDATE password_credential
-            SET failed_login_count = LEAST(failed_login_count + 1, :maxFailedLogins),
-                locked_until = CASE WHEN failed_login_count + 1 >= :maxFailedLogins
-                                    THEN :lockedUntil ELSE locked_until END,
+            SET failed_login_count = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now
+                                          THEN 1
+                                          ELSE LEAST(failed_login_count + 1, :maxFailedLogins) END,
+                locked_until = CASE WHEN locked_until IS NOT NULL AND locked_until <= :now
+                                         AND :maxFailedLogins <= 1
+                                    THEN CAST(:lockedUntil AS timestamptz)
+                                    WHEN locked_until IS NOT NULL AND locked_until <= :now
+                                    THEN NULL
+                                    WHEN failed_login_count + 1 >= :maxFailedLogins
+                                    THEN CAST(:lockedUntil AS timestamptz)
+                                    ELSE locked_until END,
                 updated_at = :now
             WHERE user_id = :userId
             """;
@@ -40,7 +48,7 @@ public class PasswordCredentialHotPathRepository {
     private static final String RECORD_SUCCESS = """
             UPDATE password_credential
             SET failed_login_count = 0, locked_until = NULL, updated_at = :now
-            WHERE user_id = :userId AND (failed_login_count > 0 OR locked_until IS NOT NULL)
+            WHERE user_id = :userId AND (locked_until IS NULL OR locked_until <= :now)
             """;
 
     private final JdbcClient jdbcClient;
@@ -78,10 +86,10 @@ public class PasswordCredentialHotPathRepository {
                 .update();
     }
 
-    public void recordSuccess(UUID userId, Instant now) {
-        jdbcClient.sql(RECORD_SUCCESS)
+    public boolean recordSuccess(UUID userId, Instant now) {
+        return jdbcClient.sql(RECORD_SUCCESS)
                 .param("userId", userId)
                 .param("now", SqlTimestamps.of(now))
-                .update();
+                .update() == 1;
     }
 }

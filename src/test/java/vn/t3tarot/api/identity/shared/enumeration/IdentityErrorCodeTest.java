@@ -30,7 +30,8 @@ class IdentityErrorCodeTest {
         "ID_TOKEN_INVALID, error.auth.id_token_invalid, 401",
         "EMAIL_ALREADY_REGISTERED, error.auth.email_already_registered, 409",
         "REFRESH_TOKEN_INVALID, error.auth.refresh_token_invalid, 401",
-        "VERIFICATION_TOKEN_INVALID, error.verification_token.invalid, 400"
+        "VERIFICATION_TOKEN_INVALID, error.verification_token.invalid, 400",
+        "PROFILE_REVERSAL_MODE_UNSUPPORTED, error.profile.reversal_mode_unsupported, 422"
     })
     void mapsEachCodeToItsPublishedValueAndStatus(IdentityErrorCode errorCode, String code, int status) {
         assertThat(errorCode.code()).isEqualTo(code);

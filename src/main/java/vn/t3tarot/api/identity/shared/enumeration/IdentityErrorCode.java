@@ -11,7 +11,8 @@ public enum IdentityErrorCode implements ErrorCode {
     ID_TOKEN_INVALID("error.auth.id_token_invalid", HttpStatus.UNAUTHORIZED),
     EMAIL_ALREADY_REGISTERED("error.auth.email_already_registered", HttpStatus.CONFLICT),
     REFRESH_TOKEN_INVALID("error.auth.refresh_token_invalid", HttpStatus.UNAUTHORIZED),
-    VERIFICATION_TOKEN_INVALID("error.verification_token.invalid", HttpStatus.BAD_REQUEST);
+    VERIFICATION_TOKEN_INVALID("error.verification_token.invalid", HttpStatus.BAD_REQUEST),
+    PROFILE_REVERSAL_MODE_UNSUPPORTED("error.profile.reversal_mode_unsupported", HttpStatus.UNPROCESSABLE_CONTENT);
 
     private final String code;
     private final HttpStatus httpStatus;

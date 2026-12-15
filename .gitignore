@@ -36,6 +36,10 @@ Claude outputs/
 
 # API client collections (local only)
 bruno/
+curl/
+
+# Project docs (local only)
+docs/
 
 # Code quality
 .scannerwork/

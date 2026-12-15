@@ -2,6 +2,7 @@ package vn.t3tarot.api.common.security.jwt;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import java.time.Duration;
 import java.util.List;
@@ -27,7 +28,9 @@ class JwtDecoderConfigTest {
                         TestJwtFactory.ISSUER, TestJwtFactory.AUDIENCE, TestJwtFactory.trustedPublicKeyBase64(), null),
                 false,
                 List.of());
-        decoder = new JwtDecoderConfig().jwtDecoder(properties);
+        AccessTokenRevocationValidator revocationValidator =
+                new AccessTokenRevocationValidator(mock(AccessTokenRevocationStore.class));
+        decoder = new JwtDecoderConfig().jwtDecoder(properties, revocationValidator);
     }
 
     @Test

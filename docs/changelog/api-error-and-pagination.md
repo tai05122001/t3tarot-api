@@ -1,6 +1,6 @@
 # API error, phân trang và Idempotency-Key
 
-Cập nhật lần cuối: 2026-11-18 · Trạng thái: Đang phát triển
+Cập nhật lần cuối: 2026-11-21 · Trạng thái: Đang phát triển
 
 ## Tóm tắt
 
@@ -33,8 +33,10 @@ Quy ước chung cho mọi endpoint: thành công trả thẳng body (không env
 
     `fromStatus(HttpStatusCode)` đổi status Spring sang mã (400 chung là `INVALID_REQUEST`).
   - `ErrorCodeFormat.isValid(String)`: kiểm một mã đúng định dạng; mọi `<Module>ErrorCode` phải có test dùng hàm này.
-  - `ViolationCodes.of(constraint)`: đổi tên constraint của Bean Validation sang mã `error.invalid_param.*`: `NotNull`, `NotBlank`, `NotEmpty` → `is_missing`; `Size`, `Length` → `length_out_of_range`; `Min`, `Max`, `DecimalMin`, `DecimalMax`, `Range`, `Positive*`, `Negative*` → `out_of_range`; `Pattern`, `Email` → `invalid_format`; `typeMismatch` → `invalid_type`; còn lại → `is_invalid`.
+  - `ViolationCodes.of(constraint)`: đổi tên constraint của Bean Validation sang mã `error.invalid_param.*`: `NotNull`, `NotBlank`, `NotEmpty` → `is_missing`; `Size`, `Length`, `CodePointLength` → `length_out_of_range`; `Min`, `Max`, `DecimalMin`, `DecimalMax`, `Range`, `Positive*`, `Negative*` → `out_of_range`; `Pattern`, `Email` → `invalid_format`; `typeMismatch` → `invalid_type`; còn lại → `is_invalid`.
   - `ApiException(ErrorCode[, debugMessage[, cause]])`; `FieldViolation(field, code)`.
+  - `InvalidParamException(List<FieldViolation>)` (kế thừa `ApiException`, mã `INVALID_PARAM`): `GlobalExceptionHandler` trả `400` kèm `errors[]` là danh sách đó, dùng cho lỗi theo field mà Bean Validation không tự bắt được (xem [identity-profile](identity-profile.md)).
+  - `RateLimitedException(retryAfterSeconds)` (kế thừa `ApiException`, mã `RATE_LIMITED`, tối thiểu 1 giây): `GlobalExceptionHandler` trả `429` kèm header `Retry-After` (giây), body vẫn chỉ có mã.
   - `GlobalExceptionHandler` xử lý `ApiException`, `ConstraintViolationException`, validate body (`INVALID_PARAM` kèm `errors`), thiếu query param (`field` là tên param, `is_missing`), sai kiểu param (`invalid_type`), vi phạm constraint ở tham số controller (`HandlerMethodValidationException`: `field` là tên `@RequestParam` / `@PathVariable` / `@RequestHeader`, nếu không có thì tên tham số Java; lỗi trong bean `@Valid` dùng tên field của bean), `AuthenticationException` (401), `AccessDeniedException` (403) và lỗi không bắt được (500).
 - Body lỗi: `ProblemDetail` chỉ có `status`, `code`, `requestId` (lấy từ MDC khoá `requestId`; bỏ qua nếu rỗng) và `errors: [{field, code}]` khi lỗi tham số; thêm `type` và `instance` mặc định của Spring nếu có. `title` bị đặt rỗng và `detail` bị xoá nên không có mặt; không có `message`, `messageCode`; không echo giá trị bị từ chối. Lý do: trước đây `title` do Spring tự điền bằng câu tiếng Anh theo status ("Bad Request").
 - `common/web`: `PageQuery` (`page` từ 0, mặc định 0; `size` mặc định 20, tối đa 50), `PageResponse<T>` (`items`, `page`, `size`, `totalItems`, `totalPages`, `hasNext`). Thứ tự sắp xếp do server quyết định.

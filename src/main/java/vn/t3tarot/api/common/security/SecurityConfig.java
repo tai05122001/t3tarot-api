@@ -33,6 +33,8 @@ public class SecurityConfig {
     static final String CONTENT_SECURITY_POLICY = "default-src 'none'; frame-ancestors 'none'";
     static final String PERMISSIONS_POLICY = "geolocation=(), camera=(), microphone=()";
 
+    private static final String ADMIN_PATHS = "/admin/**";
+
     private static final String[] SWAGGER_PATHS = {
         "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**"
     };
@@ -60,6 +62,7 @@ public class SecurityConfig {
         statelessDefaults(http)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(authorize -> {
+                    authorize.requestMatchers(ADMIN_PATHS).hasAuthority(Role.ADMIN.authority());
                     String[] publicPaths = publicPaths(properties);
                     if (publicPaths.length > 0) {
                         authorize.requestMatchers(publicPaths).permitAll();

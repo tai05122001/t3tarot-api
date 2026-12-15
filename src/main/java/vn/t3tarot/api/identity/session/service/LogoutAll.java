@@ -1,5 +1,6 @@
 package vn.t3tarot.api.identity.session.service;
 
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -15,7 +16,7 @@ class LogoutAll {
     private final VietnamClock clock;
     private final AuthSessionHotPathRepository sessions;
 
-    void execute(UUID userId) {
-        sessions.revokeAllOfUser(userId, clock.instant());
+    List<UUID> execute(UUID userId) {
+        return sessions.revokeAllOfUser(userId, clock.instant());
     }
 }

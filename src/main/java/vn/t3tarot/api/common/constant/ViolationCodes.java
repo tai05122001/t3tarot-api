@@ -17,6 +17,7 @@ public final class ViolationCodes {
             Map.entry("NotEmpty", IS_MISSING),
             Map.entry("Size", LENGTH_OUT_OF_RANGE),
             Map.entry("Length", LENGTH_OUT_OF_RANGE),
+            Map.entry("CodePointLength", LENGTH_OUT_OF_RANGE),
             Map.entry("Min", OUT_OF_RANGE),
             Map.entry("Max", OUT_OF_RANGE),
             Map.entry("DecimalMin", OUT_OF_RANGE),

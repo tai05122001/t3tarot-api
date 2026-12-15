@@ -177,6 +177,95 @@ class PasswordLoginControllerTest extends IdentityIntegrationTest {
     }
 
     @Nested
+    class WhenAttemptsAreRateLimited {
+
+        private static final int MAX_ATTEMPTS_PER_USERNAME = 10;
+
+        private void attemptWith(String username, String password) throws Exception {
+            mockMvc.perform(postJson("/auth/login", json("username", username, "password", password)));
+        }
+
+        private void useUpAttempts(String username, String password) throws Exception {
+            for (int attempt = 0; attempt < MAX_ATTEMPTS_PER_USERNAME; attempt++) {
+                attemptWith(username, password);
+            }
+        }
+
+        @Test
+        void answersTooManyRequestsWithRetryAfterOnceUsernameBudgetIsSpent() throws Exception {
+            Account account = registerVerifiedAccount();
+            useUpAttempts(account.username(), "wrong-password-value");
+
+            String retryAfter = mockMvc.perform(postJson(
+                            "/auth/login", json("username", account.username(), "password", "wrong-password-value")))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.code").value("error.rate_limit.exceeded"))
+                    .andExpect(jsonPath("$.message").doesNotExist())
+                    .andExpect(jsonPath("$.detail").doesNotExist())
+                    .andReturn()
+                    .getResponse()
+                    .getHeader("Retry-After");
+
+            assertThat(Long.parseLong(retryAfter)).isBetween(1L, 60L);
+        }
+
+        @Test
+        void rejectsEvenTheCorrectPasswordBeforeAnyCredentialCheck() throws Exception {
+            Account account = registerVerifiedAccount();
+            useUpAttempts(account.username(), "wrong-password-value");
+
+            loginAs(account).andExpect(status().isTooManyRequests());
+
+            assertThat(scalar(
+                            Integer.class,
+                            "SELECT count(*) FROM auth_session WHERE user_id = ?",
+                            userIdOf(account)))
+                    .isZero();
+        }
+
+        @Test
+        void treatsUnknownUsernameTheSameAsExistingOne() throws Exception {
+            String unknown = "nobody" + UUID.randomUUID().toString().substring(0, 8);
+            useUpAttempts(unknown, PASSWORD);
+
+            mockMvc.perform(postJson("/auth/login", json("username", unknown, "password", PASSWORD)))
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(jsonPath("$.code").value("error.rate_limit.exceeded"));
+        }
+
+        @Test
+        void countsUsernameWithoutRegardToCaseOrSurroundingSpaces() throws Exception {
+            Account account = registerVerifiedAccount();
+            for (int attempt = 0; attempt < MAX_ATTEMPTS_PER_USERNAME / 2; attempt++) {
+                attemptWith(account.username(), "wrong-password-value");
+                attemptWith(account.username().toUpperCase(), "wrong-password-value");
+            }
+
+            mockMvc.perform(postJson(
+                            "/auth/login", json("username", account.username() + " ", "password", PASSWORD)))
+                    .andExpect(status().isTooManyRequests());
+        }
+
+        @Test
+        void doesNotAffectOtherUsernames() throws Exception {
+            Account blocked = registerVerifiedAccount();
+            Account other = registerVerifiedAccount();
+            useUpAttempts(blocked.username(), "wrong-password-value");
+
+            loginAs(other).andExpect(status().isOk());
+        }
+
+        @Test
+        void stillAllowsLoginAfterAFewWrongAttempts() throws Exception {
+            Account account = registerVerifiedAccount();
+            wrongPasswordAttempt(account);
+            wrongPasswordAttempt(account);
+
+            loginAs(account).andExpect(status().isOk());
+        }
+    }
+
+    @Nested
     class WhenPasswordIsGuessed {
 
         @Test

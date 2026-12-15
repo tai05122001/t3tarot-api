@@ -136,6 +136,27 @@ class RateLimitCounterTest {
 
     @Test
     @SuppressWarnings("unchecked")
+    void enforcesLimitPerInstanceWhenRedisIsUnavailable() {
+        StringRedisTemplate failingTemplate = mock(StringRedisTemplate.class);
+        doThrow(new RedisConnectionFailureException("connection refused"))
+                .when(failingTemplate)
+                .execute(any(RedisScript.class), anyList(), any(), any());
+        RateLimitCounter failingCounter = new RateLimitCounter(failingTemplate, meterRegistry);
+        String key = newKey();
+
+        for (int i = 0; i < LIMIT.maxRequests(); i++) {
+            assertThat(failingCounter.consume(key, LIMIT).isAllowed()).isTrue();
+        }
+        RateLimitDecision decision = failingCounter.consume(key, LIMIT);
+
+        assertThat(decision.isAllowed()).isFalse();
+        assertThat(decision.retryAfterSeconds()).isBetween(1L, (long) LIMIT.windowSeconds());
+        assertThat(meterRegistry.get("rate_limit_redis_error_total").counter().count())
+                .isEqualTo(LIMIT.maxRequests() + 1.0);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
     void allowsAndCountsErrorWhenRedisIsUnavailable() {
         StringRedisTemplate failingTemplate = mock(StringRedisTemplate.class);
         doThrow(new RedisConnectionFailureException("connection refused"))

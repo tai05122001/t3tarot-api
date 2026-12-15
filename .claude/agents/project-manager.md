@@ -57,6 +57,10 @@ Bạn là **Principal Technical Project Manager**. Bạn biến mục tiêu thà
 | Build, môi trường, CI/CD, deploy | `devops-engineer` |
 | SLO, metric, alert, sự cố, chịu lỗi | `sre-ops-engineer` |
 | Luồng người dùng, màn hình, trạng thái UI | `ui-ux-designer` |
+| Viết rõ quy tắc nghiệp vụ, state machine, công thức, tiêu chí nghiệm thu chi tiết; dò mâu thuẫn trong tài liệu | `business-analyst` |
+| Tìm và tổng hợp dữ liệu, so sánh nhà cung cấp, tra thông lệ ngành từ nguồn công khai | `research-engineer` |
+| Event tracking, pipeline dữ liệu, mô hình dữ liệu phân tích, chất lượng, lưu giữ và xoá dữ liệu | `data-engineer` |
+| Chỉ số, phân tích, phễu, retention, chi phí theo tính năng, A/B test, dashboard cho người ra quyết định | `data-analyst` |
 
 ## 5. Dừng và hỏi khi
 

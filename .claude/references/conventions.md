@@ -5,7 +5,7 @@
 - Không viết comment trong code. Tên và cấu trúc phải tự giải thích.
 - Package theo module (`vn.t3tarot.api.<module>`), không theo tầng kỹ thuật ở cấp cao nhất. Trong module: chia theo tính năng `<module>/<feature>/<vai-trò>/` với vai trò chỉ gồm `controller / dto(request, response) / service / repository / entity / enumeration / policy / client / config`, phần dùng chung ở `shared`; package gốc module chỉ chứa thứ module khác được dùng (xem `.claude/skills/project-structure/references/structure.md`, mục "Cấu trúc trong module").
 - Module `common` chỉ chứa util, mã lỗi chung và cấu hình kỹ thuật, không có nghiệp vụ và không import module nghiệp vụ. Mã lỗi riêng của nghiệp vụ (ví dụ hết lượt hỏi tiếp) thuộc về module sở hữu nó, không đặt vào `common`.
-- Hằng số nghiệp vụ (3 câu hỏi tiếp, N lượt trải) đặt trong một policy class, không viết cứng ở SQL hay controller.
+- Hằng số nghiệp vụ (số câu hỏi tiếp, giá token, số token cấp mỗi chu kỳ) đặt trong một policy class hoặc cấu hình (`t3tarot.credit.*`), không viết cứng ở SQL hay controller.
 - Giờ và ngày: chỉ qua `VietnamClock` (`today()`, `now()`). Không gọi `LocalDate.now()`, `Instant.now()` hay `Clock.systemDefaultZone()`.
 - Ngẫu nhiên: chỉ dùng bean `SecureRandom`. Không `Math.random()`, `new Random()` (Sonar `java:S2245`).
 - Tiền: `long` VND hoặc `BigDecimal` kèm `RoundingMode` rõ ràng; không `float`, `double`. Chi phí LLM lưu micro-USD kiểu `long`.
